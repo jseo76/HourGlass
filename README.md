@@ -51,3 +51,16 @@ wordworth/   engine.py (word sorting), wordworth.py (Exhibit A), report.py
 padlock/     padlock.py (flags, reconciliation, Exhibit B), report.py
 sample_case/ generators for the fictional case, export_case.py (writes the case folder), build.sh
 ```
+
+## Searching USPTO patents (tools/uspto_search.py)
+
+Searches USPTO patents and applications through the free Open Data Portal API.
+
+1. Get a free API key at data.uspto.gov (sign in, then My ODP → API Key).
+2. Copy `.env.example` to `.env` and put the key after `USPTO_API_KEY=`. `.env` is listed in `.gitignore`, so it never goes to GitHub.
+3. Run, for example:
+   - `python tools/uspto_search.py "original content" billing invoice`
+   - `python tools/uspto_search.py --title "legal invoice"` (title words only)
+   - `python tools/uspto_search.py --app 11130819` (one application)
+
+Results print on screen and save to `results/` as a CSV (also never uploaded).

@@ -3,3 +3,7 @@ sample_case/out/
 __pycache__/
 *.pyc
 .DS_Store
+
+# private settings and search results (never uploaded)
+.env
+results/
