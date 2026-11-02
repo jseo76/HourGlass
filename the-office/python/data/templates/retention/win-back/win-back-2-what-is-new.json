@@ -1,0 +1,9 @@
+{
+  "agent": "retention",
+  "folder": "Win-back",
+  "name": "Win-back 2 — what is new",
+  "channel": "Email",
+  "when": "Win-back 2",
+  "subject": "What changed since you left",
+  "body": "Hi {first_name}, since you left we shipped faster booking, SMS reminders and a mobile fix. Your settings are saved: {link}"
+}

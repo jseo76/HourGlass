@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Redesign",
+  "track": "redesign",
+  "name": "Redesign breakup",
+  "channel": "Email",
+  "when": "Breakup",
+  "subject": "Closing the loop",
+  "body": "Hi {first_name}, I won't keep emailing. The mockup stays up for a while if you want it later: {mockup_link}. Wishing {business} a great year.\n\n{sender_name}\n{portfolio_link}\n{sender_address}\nNot interested? Reply \"no thanks\" and I won't email again."
+}

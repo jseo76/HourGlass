@@ -1,0 +1,30 @@
+# Run the Office in a sandbox:   docker compose up --build
+# Then open http://127.0.0.1:8000/  (/lobby and /counsel too)
+#
+# What the sandbox does:
+#   - runs as a non-root user with every Linux capability dropped
+#   - cannot see any folder on your PC; the only writable places are the two named volumes below and /tmp
+#   - the port is published to 127.0.0.1 only, so nothing else on your network can reach it
+# Secrets come from .env next to this file (it is not copied into the image).
+services:
+  office:
+    build: .
+    image: the-office:local
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - office-data:/app/python/data
+      - office-workspace:/app/python/workspace
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  office-data:
+  office-workspace:

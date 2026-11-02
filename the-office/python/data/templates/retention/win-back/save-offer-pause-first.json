@@ -1,0 +1,10 @@
+{
+  "agent": "retention",
+  "folder": "Win-back",
+  "name": "Save offer — pause first",
+  "channel": "Email",
+  "when": "Save offer",
+  "subject": "Before you cancel, {first_name}",
+  "body": "You can pause {business} for 30 days free instead of cancelling, or switch to annual for {discount} off. Reply PAUSE or ANNUAL.",
+  "discount_pct": 20
+}

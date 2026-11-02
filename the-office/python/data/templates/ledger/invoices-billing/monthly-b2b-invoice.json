@@ -1,0 +1,16 @@
+{
+  "agent": "ledger",
+  "folder": "Invoices & billing",
+  "name": "Monthly B2B invoice",
+  "description": "Net 7, card or USDC",
+  "title": "Monthly service invoice",
+  "lines": [
+    "Service - {plan} x {seats} @ {price}"
+  ],
+  "terms": "Net 7. Pay by card link or USDC (Base) to the treasury wallet. 1.5% late fee after 7 days.",
+  "reminders_days": [
+    3,
+    7,
+    10
+  ]
+}

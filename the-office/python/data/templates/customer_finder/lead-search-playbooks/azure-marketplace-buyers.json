@@ -1,0 +1,8 @@
+{
+  "agent": "customer_finder",
+  "folder": "Lead search playbooks",
+  "name": "Azure Marketplace buyers",
+  "description": "IT buyers for Azure SaaS",
+  "goal": "Find 100 mid-market IT buyers on Azure",
+  "outline": "Sources\n  Partner directories\n  Job posts mentioning Azure\nQualify\n  Company size 200-2,000\n  Existing Azure spend signals\nHand off\n  Save 70+ scores (goes to Closer)"
+}

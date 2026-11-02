@@ -1,0 +1,12 @@
+{
+  "agent": "support",
+  "folder": "Macros",
+  "name": "Bug received",
+  "channel": "Email",
+  "when": "Answer",
+  "tags": [
+    "bug"
+  ],
+  "subject": "Bug logged for {business}",
+  "body": "Thanks {first_name} — I reproduced it and logged a fix with our builder. I will update you as soon as it ships."
+}

@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Pilot",
+  "track": "pilot",
+  "name": "Pilot next step",
+  "channel": "Email",
+  "when": "Offer / close",
+  "subject": "{product} pilot: next step",
+  "body": "Thanks, {first_name}! Here's how the pilot works: 30 days free, set up in under an hour, and we check in weekly. Reply with the best time for a 20-minute kickoff, or sign up here: {landing_url}\n\n{sender_name}\n{sender_address}\nNot relevant? Reply \"stop\" and I won't email again."
+}

@@ -1,0 +1,8 @@
+{
+  "agent": "customer_finder",
+  "folder": "Lead search playbooks",
+  "name": "Retiring-workforce sweep",
+  "description": "Enterprises with senior staff retiring soon",
+  "goal": "Find 200 enterprises (1,000+ employees) with senior staff retiring in the next 12 months",
+  "outline": "Sources\n  Job posts mentioning knowledge transfer or succession\n  Annual reports and news on workforce age\nQualify\n  Score buying signals\n  Dedupe against CRM\nHand off\n  Save 70+ scores (goes to Closer)"
+}

@@ -1,0 +1,8 @@
+{
+  "agent": "product_builder",
+  "folder": "Azure Enterprise SaaS & Billing",
+  "name": "Azure Marketplace SaaS offer",
+  "description": "Transactable SaaS with fulfillment API",
+  "goal": "List a transactable SaaS offer on Azure Marketplace",
+  "outline": "Landing page\n  Resolve purchase token\n  Activate subscription\nSaaS Fulfillment API v2\n  Webhook: change plan, suspend, unsubscribe\n  Idempotent handlers\nMetered billing\n  Report usage hourly\n  Reconcile with Ledger\nPartner Center\n  Plans + pricing\n  Technical config\n  Go live"
+}

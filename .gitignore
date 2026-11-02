@@ -7,3 +7,19 @@ __pycache__/
 # private settings and search results (never uploaded)
 .env
 results/
+
+# The Office: secrets, runtime state, caches (never commit)
+the-office/**/.env
+the-office/python/data/state.json
+the-office/python/workspace/
+the-office/python/.pytest_cache/
+.pytest_cache/
+.venv/
+venv/
+*.bak
+*.bak2
+the-office/python/data/owner.json
+
+# Generated from foundry-app; these hold the owner's real case wording
+the-office/python/agents.d/*.json
+!the-office/python/agents.d/pricing-analyst.json

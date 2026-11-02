@@ -1,0 +1,8 @@
+{
+  "agent": "retention",
+  "folder": "Win-back",
+  "name": "Cancelled in last 30 days",
+  "description": "3-step win-back sequence",
+  "goal": "Win back 15% of recently cancelled accounts",
+  "outline": "Segment cancellations by reason\nDay 1: ask why + fix offer\nDay 7: what is new\nDay 21: 30-day free return"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "node-lead-enricher",
+  "name": "Lead Enricher (Node.js)",
+  "version": "1.0.0",
+  "description": "Example any-language plugin: a Node.js tool that enriches a company, and a hook that reacts to new leads.",
+  "permissions": [
+    "notify"
+  ],
+  "tools": [
+    {
+      "name": "enrich_company",
+      "description": "Guess size, category and buying signals for a business name + website.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "website"
+        ]
+      },
+      "counts_as": "queries_day",
+      "handler": {
+        "command": [
+          "node",
+          "index.js"
+        ],
+        "timeout": 20
+      }
+    }
+  ],
+  "events": [
+    {
+      "on": "lead.added",
+      "handler": {
+        "command": [
+          "node",
+          "index.js"
+        ]
+      }
+    }
+  ]
+}

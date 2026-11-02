@@ -1,0 +1,13 @@
+{
+  "id": "smtp-email",
+  "name": "SMTP email",
+  "version": "1.0.0",
+  "description": "Real email for Closer, Support and Retention. Set SMTP_* in .env, ADAPTER_OUTBOUND=smtp-email and DRY_RUN=0.",
+  "enabled": false,
+  "permissions": [
+    "send_messages"
+  ],
+  "adapters": {
+    "outbound": "python:smtp:SmtpOutbound"
+  }
+}

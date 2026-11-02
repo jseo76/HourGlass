@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Pilot",
+  "track": "pilot",
+  "name": "Pilot invite",
+  "channel": "Email",
+  "when": "First touch",
+  "subject": "{product}: free pilot for {business}?",
+  "body": "Hi {first_name},\n\n{why_fit}\n\nWe're building {product} for exactly this: {problem}. We're taking a few companies into a free pilot before launch, and you'd shape what it does.\n\nDetails and pilot signup: {landing_url}\n\n{sender_name}\n{sender_address}\nNot relevant? Reply \"stop\" and I won't email again."
+}

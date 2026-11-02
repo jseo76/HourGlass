@@ -1,0 +1,8 @@
+{
+  "agent": "customer_finder",
+  "folder": "Lead search playbooks",
+  "name": "Salon directory sweep",
+  "description": "Local businesses with open slots",
+  "goal": "Find 200 salons with weekday availability",
+  "outline": "Sources\n  Booking directories\n  Maps listings\nQualify\n  Score buying signals\n  Dedupe against CRM\nHand off\n  Save 70+ scores (goes to Closer)"
+}

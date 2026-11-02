@@ -1,0 +1,12 @@
+{
+  "agent": "support",
+  "folder": "Macros",
+  "name": "Billing question",
+  "channel": "Email",
+  "when": "Answer",
+  "tags": [
+    "billing"
+  ],
+  "subject": "Your billing question",
+  "body": "Hi {first_name}, I have pulled up the billing for {business}. You can download every invoice here: {help_link}. Anything else?"
+}

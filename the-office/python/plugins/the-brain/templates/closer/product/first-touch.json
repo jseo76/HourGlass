@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Product",
+  "track": "product",
+  "name": "Product first touch",
+  "channel": "Email",
+  "when": "First touch",
+  "subject": "{product} for {business}",
+  "body": "Hi {first_name},\n\n{why_fit}\n\nWe built {product} for exactly this: {problem}. It takes a few minutes to set up: {landing_url}\n\nIt's {price}, and you can start here: {payment_link}\n\n{sender_name}\n{sender_address}\nNot relevant? Reply \"stop\" and I won't email again."
+}

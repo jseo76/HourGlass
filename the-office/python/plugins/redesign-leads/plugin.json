@@ -1,0 +1,16 @@
+{
+  "id": "redesign-leads",
+  "name": "Redesign Leads",
+  "version": "1.0.0",
+  "description": "Finds local businesses with outdated or missing websites (Google Places or Apify + a real site audit), queues them for the Closer, has the Coder build a homepage preview, and waits for your approved mockup link before the first email.",
+  "permissions": [
+    "leads",
+    "network",
+    "notify",
+    "files",
+    "read_state"
+  ],
+  "python": [
+    "redesign"
+  ]
+}

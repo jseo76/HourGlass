@@ -1,0 +1,6 @@
+python/.env
+python/data/state.json
+python/data/owner.json
+python/workspace/*
+!python/workspace/.gitkeep
+__pycache__/

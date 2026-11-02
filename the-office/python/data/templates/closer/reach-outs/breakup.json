@@ -1,0 +1,9 @@
+{
+  "agent": "closer",
+  "folder": "Reach-outs",
+  "name": "Breakup",
+  "channel": "Email",
+  "when": "Breakup",
+  "subject": "Closing the loop",
+  "body": "Hi {first_name} - I will stop reaching out. If filling slots becomes a priority for {business}, reply anytime."
+}

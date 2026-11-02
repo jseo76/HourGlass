@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Redesign",
+  "track": "redesign",
+  "name": "Redesign follow-up",
+  "channel": "Email",
+  "when": "Follow-up",
+  "subject": "Re: I redesigned the {business} homepage",
+  "body": "Hi {first_name}, just making sure this didn't get buried. Here's the mockup again: {mockup_link}\n\nThe main fix: {issue_1}. Happy to walk you through it in 15 minutes: {booking_link}\n\n{sender_name}\n{portfolio_link}\n{sender_address}\nNot interested? Reply \"no thanks\" and I won't email again."
+}

@@ -1,0 +1,10 @@
+{
+  "agent": "retention",
+  "folder": "Win-back",
+  "name": "Win-back 3 — free return",
+  "channel": "Email",
+  "when": "Win-back 3",
+  "subject": "30 days on us, {first_name}",
+  "body": "Come back for 30 days free — no card needed. One click and {business} is live again: {link}",
+  "discount_pct": 0
+}

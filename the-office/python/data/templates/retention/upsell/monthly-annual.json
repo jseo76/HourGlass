@@ -1,0 +1,10 @@
+{
+  "agent": "retention",
+  "folder": "Upsell",
+  "name": "Monthly → annual",
+  "channel": "Email",
+  "when": "Upsell",
+  "subject": "2 months free on annual, {first_name}",
+  "body": "{business} is one of our most active accounts. Switch to annual and get {discount} off (2 months free): {link}",
+  "discount_pct": 17
+}

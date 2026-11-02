@@ -1,0 +1,8 @@
+{
+  "agent": "product_builder",
+  "folder": "Chrome Extensions",
+  "name": "MV3 extension starter",
+  "description": "Manifest V3 extension, store-ready",
+  "goal": "Ship a Manifest V3 Chrome extension to the Web Store",
+  "outline": "Scaffold MV3 project\n  manifest.json + permissions review\n  Service worker + content script\nBuild core feature\n  Popup UI\n  Options page + chrome.storage.sync\nMonetize\n  License key check via Ledger\n  Card + USDC checkout\nPublish\n  Listing, screenshots, privacy policy\n  Submit for review"
+}

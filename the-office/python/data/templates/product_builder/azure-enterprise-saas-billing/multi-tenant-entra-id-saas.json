@@ -1,0 +1,8 @@
+{
+  "agent": "product_builder",
+  "folder": "Azure Enterprise SaaS & Billing",
+  "name": "Multi-tenant Entra ID SaaS",
+  "description": "SSO, tenants, seat billing",
+  "goal": "Ship a multi-tenant SaaS with Entra ID sign-in and seat billing",
+  "outline": "Identity\n  Multi-tenant app registration\n  Admin consent flow\nTenancy\n  Tenant isolation\n  Per-tenant config\nBilling\n  Seat-based plans\n  Invoices via Ledger\nCompliance\n  Audit log\n  Data residency notes"
+}

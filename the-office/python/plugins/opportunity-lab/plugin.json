@@ -1,0 +1,19 @@
+{
+  "id": "opportunity-lab",
+  "name": "Opportunity Lab",
+  "version": "3.0.0",
+  "description": "Agents research urgent enterprise AI opportunities with verified, recent evidence and prices; a skeptic attacks every idea; the owner picks; Coder builds one a day (giants take longer); Seller lists it on Azure Marketplace and other enterprise stores, contacts partners and buyers, and reads the replies.",
+  "permissions": [
+    "network",
+    "files",
+    "notify",
+    "leads",
+    "send_messages"
+  ],
+  "python": [
+    "research",
+    "pipeline",
+    "sell",
+    "inbox"
+  ]
+}

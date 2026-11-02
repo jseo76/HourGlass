@@ -1,0 +1,12 @@
+{
+  "agent": "support",
+  "folder": "Macros",
+  "name": "Acknowledge",
+  "channel": "Email",
+  "when": "Acknowledge",
+  "tags": [
+    "*"
+  ],
+  "subject": "We got your message, {first_name}",
+  "body": "Hi {first_name} — thanks for writing in about {business}. I am on it and will reply within 15 minutes. (Ticket {ticket})"
+}

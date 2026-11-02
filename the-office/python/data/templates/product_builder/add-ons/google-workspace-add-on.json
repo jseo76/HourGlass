@@ -1,0 +1,8 @@
+{
+  "agent": "product_builder",
+  "folder": "Add-Ons",
+  "name": "Google Workspace add-on",
+  "description": "Sheets / Gmail add-on",
+  "goal": "Ship a Google Workspace add-on to Marketplace",
+  "outline": "Apps Script project\n  OAuth scopes review\n  Card-based UI\nCore actions\n  Sidebar + menu items\nMarketplace listing\n  OAuth verification\n  Pricing page"
+}

@@ -1,0 +1,9 @@
+{
+  "agent": "closer",
+  "folder": "Reach-outs",
+  "name": "Salon first touch",
+  "channel": "Email",
+  "when": "First touch",
+  "subject": "Fill your empty chairs, {business}",
+  "body": "Hi {first_name} - noticed {business} has open slots most weekdays. We help salons fill them automatically. Worth a 10-min look? {booking_link}"
+}

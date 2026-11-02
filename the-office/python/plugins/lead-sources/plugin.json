@@ -1,0 +1,15 @@
+{
+  "id": "lead-sources",
+  "name": "Lead sources (Google Places + Apollo)",
+  "version": "1.0.0",
+  "description": "Gives Customer Finder real lead data: Google Maps businesses, Apollo decision-makers, and a free website contact check. Add GOOGLE_PLACES_API_KEY and/or APOLLO_API_KEY to .env. Read-only: nothing is sent to anyone.",
+  "permissions": [
+    "network"
+  ],
+  "python": [
+    "sources"
+  ],
+  "adapters": {
+    "search": "python:sources:PlacesSearch"
+  }
+}

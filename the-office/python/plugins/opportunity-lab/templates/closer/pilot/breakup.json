@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Pilot",
+  "track": "pilot",
+  "name": "Pilot breakup",
+  "channel": "Email",
+  "when": "Breakup",
+  "subject": "Closing the loop",
+  "body": "Hi {first_name}, I won't email again about the {product} pilot. If it becomes useful later: {landing_url}\n\n{sender_name}\n{sender_address}\nNot relevant? Reply \"stop\" and I won't email again."
+}

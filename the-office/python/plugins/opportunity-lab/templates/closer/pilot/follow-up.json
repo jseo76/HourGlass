@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Pilot",
+  "track": "pilot",
+  "name": "Pilot follow-up",
+  "channel": "Email",
+  "when": "Follow-up",
+  "subject": "Re: {product} pilot",
+  "body": "Hi {first_name}, quick follow-up in case this got buried. Pilot spots for {product} are limited: {landing_url}\n\n{sender_name}\n{sender_address}\nNot relevant? Reply \"stop\" and I won't email again."
+}

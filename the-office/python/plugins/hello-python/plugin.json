@@ -1,0 +1,14 @@
+{
+  "id": "hello-python",
+  "name": "Hello Python",
+  "version": "1.0.0",
+  "description": "Example Python plugin: two tools, one event hook, one new agent and a template folder.",
+  "permissions": [
+    "notify",
+    "files",
+    "read_state"
+  ],
+  "python": [
+    "main"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "agent": "content_reviewer",
+  "folder": "Checklists",
+  "name": "Blog review",
+  "description": "Pre-publish checklist",
+  "goal": "Every blog post passes review before publishing",
+  "outline": "Facts\n  Every claim has a source\nTone\n  Matches brand voice\nLength\n  1,200-3,000 words\nLinks\n  Pricing page linked\n  No broken links"
+}

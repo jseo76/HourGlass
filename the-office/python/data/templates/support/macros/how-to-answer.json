@@ -1,0 +1,13 @@
+{
+  "agent": "support",
+  "folder": "Macros",
+  "name": "How-to answer",
+  "channel": "Chat",
+  "when": "Answer",
+  "tags": [
+    "howto",
+    "other"
+  ],
+  "subject": "",
+  "body": "Here is how to do that, {first_name}: 1) Settings → Locations 2) Add location 3) Save. Step-by-step guide: {help_link}"
+}

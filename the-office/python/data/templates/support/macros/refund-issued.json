@@ -1,0 +1,12 @@
+{
+  "agent": "support",
+  "folder": "Macros",
+  "name": "Refund issued",
+  "channel": "Email",
+  "when": "Answer",
+  "tags": [
+    "refund"
+  ],
+  "subject": "Refund on its way, {first_name}",
+  "body": "Done — I refunded {amount} to the original payment method. It usually shows in 5-10 days. Sorry for the trouble."
+}

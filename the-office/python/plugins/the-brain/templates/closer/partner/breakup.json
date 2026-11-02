@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Partner",
+  "track": "partner",
+  "name": "Partner breakup",
+  "channel": "Email",
+  "when": "Breakup",
+  "subject": "Closing the loop",
+  "body": "Hi {first_name}, I won't email again about the {product} partner program. The offer stands if it's ever useful: {listing_url}\n\n{sender_name}\n{sender_address}\nNot relevant? Reply \"stop\" and I won't email again."
+}

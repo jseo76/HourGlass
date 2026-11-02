@@ -1,0 +1,16 @@
+{
+  "agent": "ledger",
+  "folder": "Invoices & billing",
+  "name": "Metered usage invoice",
+  "description": "Azure-style usage billing",
+  "title": "Usage-based invoice",
+  "lines": [
+    "Base plan {price}",
+    "Usage {units} x {unit_price}"
+  ],
+  "terms": "Net 15. Paid amount auto-swept to the crypto wallet.",
+  "reminders_days": [
+    5,
+    15
+  ]
+}

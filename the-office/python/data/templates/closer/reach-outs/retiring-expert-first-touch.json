@@ -1,0 +1,9 @@
+{
+  "agent": "closer",
+  "folder": "Reach-outs",
+  "name": "Retiring-expert first touch",
+  "channel": "Email",
+  "when": "First touch",
+  "subject": "{business}: capturing what retiring experts know",
+  "body": "Hi {first_name} - {business} has senior staff retiring this year. We capture what they know inside Teams and turn it into searchable playbooks. Worth a 10-min look? {booking_link}"
+}

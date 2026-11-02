@@ -1,0 +1,9 @@
+{
+  "agent": "closer",
+  "folder": "Reach-outs",
+  "name": "Quick bump",
+  "channel": "SMS",
+  "when": "Follow-up",
+  "subject": "",
+  "body": "Hi {first_name}, just bumping this - happy to send a 30-day pilot for {business}. Reply YES and I will set it up."
+}

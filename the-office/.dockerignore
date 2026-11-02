@@ -1,0 +1,12 @@
+**/.env
+**/.env.*
+!**/.env.example
+.git
+**/.venv
+**/__pycache__
+**/.pytest_cache
+python/workspace
+python/data/state.json
+python/data/owner.json
+*.bak
+*.bak2

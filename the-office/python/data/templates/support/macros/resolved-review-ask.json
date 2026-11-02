@@ -1,0 +1,10 @@
+{
+  "agent": "support",
+  "folder": "Macros",
+  "name": "Resolved + review ask",
+  "channel": "Email",
+  "when": "Resolve",
+  "tags": [],
+  "subject": "All set, {first_name}",
+  "body": "Glad that is sorted for {business}! If you have 10 seconds, a quick review helps a lot: {review_link}"
+}

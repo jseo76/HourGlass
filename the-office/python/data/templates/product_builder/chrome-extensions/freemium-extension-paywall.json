@@ -1,0 +1,8 @@
+{
+  "agent": "product_builder",
+  "folder": "Chrome Extensions",
+  "name": "Freemium extension + paywall",
+  "description": "Free tier, paid unlock",
+  "goal": "Launch a freemium extension with a paid unlock",
+  "outline": "Free features\n  Core feature with daily cap\nPaywall\n  Upgrade screen\n  License activation\n    Verify key on startup\n    Grace period offline\nAnalytics\n  Install to upgrade funnel"
+}

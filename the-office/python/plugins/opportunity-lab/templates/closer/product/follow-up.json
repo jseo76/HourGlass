@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Product",
+  "track": "product",
+  "name": "Product follow-up",
+  "channel": "Email",
+  "when": "Follow-up",
+  "subject": "Re: {product} for {business}",
+  "body": "Hi {first_name}, quick follow-up in case this got buried. {product} handles {problem}. Details and a demo: {landing_url}\n\n{sender_name}\n{sender_address}\nNot relevant? Reply \"stop\" and I won't email again."
+}

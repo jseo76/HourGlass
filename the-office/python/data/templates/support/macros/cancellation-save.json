@@ -1,0 +1,12 @@
+{
+  "agent": "support",
+  "folder": "Macros",
+  "name": "Cancellation save",
+  "channel": "Email",
+  "when": "Save offer",
+  "tags": [
+    "cancel"
+  ],
+  "subject": "Before you go, {first_name}",
+  "body": "Totally understand. Instead of cancelling, you can pause {business} for 30 days free, or take 20% off annual. Reply PAUSE or ANNUAL."
+}

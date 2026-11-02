@@ -1,0 +1,9 @@
+{
+  "agent": "retention",
+  "folder": "Win-back",
+  "name": "Check-in — low usage",
+  "channel": "Email",
+  "when": "Check-in",
+  "subject": "Need a hand setting up, {first_name}?",
+  "body": "Hi {first_name}, noticed {business} has not logged in for a bit. Want a 10-minute setup call? Pick a time: {link}"
+}

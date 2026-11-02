@@ -1,0 +1,10 @@
+{
+  "agent": "closer",
+  "folder": "Redesign",
+  "track": "redesign",
+  "name": "Redesign offer",
+  "channel": "Email",
+  "when": "Offer / close",
+  "subject": "{business} — website options",
+  "body": "Thanks {first_name}! Two options:\n\n• Starter — {price_starter}: new 5-page mobile site from the mockup, HTTPS, click-to-call, contact form, Google-ready titles. Live in ~2 weeks.\n• Pro — {price_pro}: everything in Starter + online booking, reviews on the homepage, speed tuning, analytics, and 3 months of edits.\n\n50% to start, 50% at launch. Pick a time to kick off: {booking_link}\n\n{sender_name}\n{portfolio_link}\n{sender_address}\nNot interested? Reply \"no thanks\" and I won't email again."
+}

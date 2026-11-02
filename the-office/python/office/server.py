@@ -1,0 +1,559 @@
+"""HTTP API for both rooms (and for you, curl, or other agents). Run: python run.py serve  → docs at /docs"""
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import agents, coinbase_business, config, events, library, outline, store
+from .hub import Hub
+from .limits import LimitExceeded, LimitGuard
+from .plugins import manager as plugins
+from .security import PasswordRequired
+
+app = FastAPI(title="The Office")
+hub = Hub()
+
+
+@app.middleware("http")
+async def deliver_events(request: Request, call_next):
+    resp = await call_next(request)
+    events.flush()          # plugins react after every API call
+    return resp
+
+
+class Pw(BaseModel):
+    password: str
+
+
+class Cap(BaseModel):
+    kind: str
+    cap: float
+    password: str
+
+
+class Text(BaseModel):
+    text: str
+
+
+class Goal(BaseModel):
+    goal: str
+    outline: str
+
+
+class Reply(BaseModel):
+    text: str
+    signed: bool = False
+
+
+class Ticket(BaseModel):
+    customer: str
+    contact: str
+    text: str
+    email: str = ""
+    channel: str = "Email"
+    subject: str = ""
+    mrr: float = 0
+
+
+class Campaign(BaseModel):
+    name: str
+    channel: str
+    title: str
+    body: str
+    audience: int = 0
+    scheduled_for: str | None = None
+
+
+class Ads(BaseModel):
+    budget_usd: float
+    targeting: str = ""
+
+
+class Account(BaseModel):
+    account_id: str
+    name: str
+    contact: str
+    email: str
+    plan: str = "monthly"
+    mrr: float = 0
+    last_active: float | None = None
+    usage_30d: int = 0
+    tickets_30d: int = 0
+    status: str = "active"
+
+
+class Toggle(BaseModel):
+    on: bool
+
+
+@app.exception_handler(PasswordRequired)
+async def _pw(_, e):
+    return JSONResponse({"error": str(e)}, status_code=401)
+
+
+@app.exception_handler(LimitExceeded)
+async def _lim(_, e):
+    return JSONResponse({"error": str(e)}, status_code=429)
+
+
+@app.exception_handler(StopIteration)
+async def _nf(_, e):
+    return JSONResponse({"error": "not found"}, status_code=404)
+
+
+@app.exception_handler(Exception)
+async def _err(_, e):
+    # Surface the real error (e.g. a missing OPENAI_API_KEY) instead of a bare 500 with no body,
+    # so the UI can show the owner what actually went wrong.
+    return JSONResponse({"error": f"{type(e).__name__}: {e}"}, status_code=500)
+
+
+# ---------------- rooms
+@app.get("/")
+def office():
+    return FileResponse(config.HTML_DIR / "The Office.html")
+
+
+@app.get("/lobby")
+def lobby():
+    return FileResponse(config.HTML_DIR / "The Lobby.html")
+
+
+@app.get("/counsel")
+def counsel():
+    return FileResponse(config.HTML_DIR / "The Counsel.html")
+
+
+config.WORKSPACE.mkdir(parents=True, exist_ok=True)
+app.mount("/workspace", StaticFiles(directory=config.WORKSPACE), name="workspace")
+
+
+@app.get("/api/state")
+def state():
+    return {"agents": {k: {"name": a.name, "room": a.room, "source": a.source} for k, a in agents.AGENTS.items()},
+            "limits": {k: LimitGuard(k).snapshot() for k, a in agents.AGENTS.items() if a.limited}, **hub.snapshot()}
+
+
+@app.post("/api/tick")
+def tick():
+    return {"events": hub.tick()}
+
+
+# ---------------- per-room provider override
+class RoomProvider(BaseModel):
+    provider: str
+
+
+@app.get("/api/provider/{room}")
+def get_room_provider(room: str):
+    return {"room": room, "provider": hub.room_providers.get(room, "")}
+
+
+@app.post("/api/provider/{room}")
+def set_room_provider(room: str, r: RoomProvider):
+    if room not in ("office", "lobby"):
+        raise HTTPException(400, "room must be 'office' or 'lobby'")
+    valid = {"openai", "anthropic", "foundry", "openrouter", "deepseek", "xai", "grok", "google", "gemini", ""}
+    if r.provider.lower() not in valid:
+        raise HTTPException(400, f"unknown provider '{r.provider}'")
+    hub.room_providers[room] = r.provider.lower()
+    return {"room": room, "provider": hub.room_providers[room]}
+
+
+# ---------------- agents
+@app.post("/api/agents/{key}/run")
+def run(key: str, t: Text):
+    if key not in agents.AGENTS:
+        raise HTTPException(404)
+    return {"reply": agents.AgentRunner(key, hub=hub).run(t.text)}
+
+
+@app.post("/api/agents/{key}/goal")
+def set_goal(key: str, g: Goal):
+    return agents.load_goal(key, g.goal, g.outline)
+
+
+class Advance(BaseModel):
+    note: str = "Owner manually advanced this step"
+
+
+@app.post("/api/agents/{key}/advance")
+def advance_step(key: str, a: Advance):
+    """Owner override: mark the active outline step done and move to the next one
+    (same effect as the agent's own 'complete_step' tool — see tools.py)."""
+    ws = store.get("workspaces", {})
+    w = ws.get(key)
+    if not w:
+        raise HTTPException(404, "No outline loaded for this agent")
+    w["leaf_status"] = outline.advance(w["tree"], w["leaf_status"])
+    w.setdefault("activity", []).append(a.note)
+    store.put("workspaces", ws)
+    return w
+
+
+def _workspace_path(key: str, path: str = ".") -> Path:
+    if key not in agents.AGENTS:
+        raise HTTPException(404)
+    root = (config.WORKSPACE / key).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    p = (root / path).resolve()
+    if p != root and root not in p.parents:
+        raise HTTPException(400, "Path escapes the agent workspace")
+    return p
+
+
+@app.get("/api/agents/{key}/workspace")
+def workspace_files(key: str):
+    """Read-only listing of what this agent has written to its own workspace."""
+    root = _workspace_path(key)
+    return [str(p.relative_to(root)) for p in sorted(root.rglob("*")) if p.is_file()][:500]
+
+
+@app.get("/api/agents/{key}/workspace/{path:path}")
+def workspace_file(key: str, path: str):
+    p = _workspace_path(key, path)
+    if not p.is_file():
+        raise HTTPException(404)
+    return {"content": p.read_text(errors="replace")}
+
+
+# ---------------- limits
+@app.post("/api/limits/{key}/cap")
+def set_cap(key: str, c: Cap):
+    LimitGuard(key).set_cap(c.kind, c.cap, c.password)
+    return LimitGuard(key).snapshot()
+
+
+@app.post("/api/limits/{key}/bypass")
+def bypass(key: str, p: Pw, hours: float = 24):
+    LimitGuard(key).bypass(hours, p.password)
+    return LimitGuard(key).snapshot()
+
+
+@app.post("/api/limits/{key}/end-bypass")
+def end_bypass(key: str):
+    LimitGuard(key).end_bypass()
+    return LimitGuard(key).snapshot()
+
+
+# ---------------- The Office: ledger + closer
+@app.post("/api/ledger/sweep")
+def sweep():
+    return hub.ledger.request_sweep()
+
+
+@app.post("/api/ledger/sweep/approve")
+def approve(p: Pw):
+    return hub.ledger.approve_sweep(p.password)
+
+
+@app.post("/api/ledger/sweep/hold")
+def hold():
+    hub.ledger.hold_sweep()
+    return {"ok": True}
+
+
+@app.post("/api/ledger/invoices/{inv_id}/paid")
+def paid(inv_id: str):
+    return hub.ledger.mark_paid(inv_id)
+
+
+@app.post("/api/ledger/invoices/{inv_id}/remind")
+def remind(inv_id: str):
+    hub.ledger.remind(inv_id)
+    return {"id": inv_id, "reminded": True}
+
+
+@app.post("/api/webhooks/coinbase-business")
+async def coinbase_business_webhook(request: Request):
+    """Point a Coinbase Business webhook subscription (checkout.payment.* events) at this URL.
+    Rejects anything that doesn't verify against COINBASE_BUSINESS_WEBHOOK_SECRET — an unverified
+    webhook can be forged, so nothing here is trusted before the signature check."""
+    raw = await request.body()
+    if not coinbase_business.verify_webhook_signature(raw, request.headers.get("x-webhook-signature", "")):
+        raise HTTPException(400, "invalid signature")
+    event = json.loads(raw)
+    if event.get("eventType") == "checkout.payment.success" and event.get("status") == "COMPLETED":
+        inv_id = (event.get("metadata") or {}).get("invoice_id")
+        if inv_id:
+            hub.ledger.mark_paid(inv_id)
+    return {"ok": True}
+
+
+@app.post("/api/closer/step")
+def closer_step():
+    return {"deal": hub.closer.step()}
+
+
+@app.post("/api/closer/deals/{deal_id}/reply")
+def closer_reply(deal_id: str, r: Reply):
+    return hub.closer.record_reply(deal_id, r.text, r.signed)
+
+
+@app.put("/api/closer/instructions")
+def closer_instr(t: Text):
+    hub.closer.set_instructions(t.text)
+    return {"ok": True}
+
+
+@app.put("/api/closer/auto")
+def closer_auto(t: Toggle):
+    hub.closer.set_auto(t.on)
+    return {"ok": True}
+
+
+# ---------------- The Lobby: support
+@app.post("/api/support/tickets")
+def open_ticket(t: Ticket):
+    return hub.desk.open_ticket(t.customer, t.contact, t.text, t.email, t.channel, t.subject, t.mrr)
+
+
+@app.post("/api/support/step")
+def support_step():
+    return {"ticket": hub.desk.step()}
+
+
+@app.post("/api/support/tickets/{tid}/customer-reply")
+def customer_reply(tid: str, t: Text):
+    return hub.desk.customer_reply(tid, t.text)
+
+
+@app.post("/api/support/tickets/{tid}/reply")
+def agent_reply(tid: str, t: Text):
+    return hub.desk.agent_reply(tid, t.text)
+
+
+@app.post("/api/support/tickets/{tid}/resolve")
+def resolve(tid: str, rating: int | None = None):
+    return hub.desk.resolve(tid, rating)
+
+
+@app.post("/api/support/tickets/{tid}/approve-refund")
+def approve_refund(tid: str, p: Pw, amount: float | None = None):
+    return hub.desk.approve_refund(tid, p.password, amount)
+
+
+@app.put("/api/support/instructions")
+def support_instr(t: Text):
+    hub.desk.set_instructions(t.text)
+    return {"ok": True}
+
+
+@app.put("/api/support/auto")
+def support_auto(t: Toggle):
+    hub.desk.set_auto(t.on)
+    return {"ok": True}
+
+
+# ---------------- The Lobby: campaigns
+@app.post("/api/campaigns")
+def create_campaign(c: Campaign):
+    return hub.campaigns.create(c.name, c.channel, c.title, c.body, "marketing", c.audience, c.scheduled_for)
+
+
+@app.post("/api/campaigns/publish-due")
+def publish_due():
+    return hub.campaigns.publish_due()
+
+
+@app.put("/api/campaigns/auto-publish")
+def auto_publish(t: Toggle):
+    hub.campaigns.set_auto_publish(t.on)
+    return {"ok": True}
+
+
+@app.post("/api/campaigns/{cid}/schedule")
+def schedule(cid: str, t: Text):
+    return hub.campaigns.schedule(cid, t.text)
+
+
+@app.post("/api/campaigns/{cid}/publish")
+def publish(cid: str):
+    return hub.campaigns.publish(cid)
+
+
+@app.post("/api/campaigns/{cid}/ads")
+def ads(cid: str, a: Ads):
+    return hub.campaigns.request_ads(cid, a.budget_usd, a.targeting)
+
+
+@app.post("/api/campaigns/{cid}/ads/approve")
+def approve_ads(cid: str, p: Pw):
+    return hub.campaigns.approve_ads(cid, p.password)
+
+
+@app.post("/api/campaigns/{cid}/ads/reject")
+def reject_ads(cid: str):
+    return hub.campaigns.reject_ads(cid)
+
+
+# ---------------- The Lobby: retention
+@app.post("/api/retention/accounts")
+def upsert(a: Account):
+    return hub.retention.upsert_account(**a.model_dump())
+
+
+@app.get("/api/retention/at-risk")
+def at_risk(threshold: int = 60):
+    return hub.retention.at_risk(threshold)
+
+
+@app.post("/api/retention/accounts/{aid}/cancelled")
+def cancelled(aid: str):
+    return hub.retention.cancelled(aid)
+
+
+@app.post("/api/retention/step")
+def retention_step():
+    return {"action": hub.retention.step()}
+
+
+@app.post("/api/retention/actions/{act_id}/approve")
+def approve_action(act_id: str, p: Pw):
+    return hub.retention.approve_action(act_id, p.password)
+
+
+# ---------------- watchdog
+@app.post("/api/watchdog/check")
+def watchdog_check():
+    return {"sent": hub.watchdog.check()}
+
+
+@app.get("/api/watchdog/briefing")
+def briefing():
+    return {"text": hub.watchdog.briefing()}
+
+
+# ---------------- templates
+@app.get("/api/templates")
+def templates():
+    return library.tree()
+
+
+@app.post("/api/templates")
+def save_template(t: dict):
+    return {"path": library.save(t)}
+
+
+@app.post("/api/templates/{path:path}/load")
+def load_template(path: str):
+    t = library.load(path)
+    return agents.load_goal(t["agent"], t["goal"], t["outline"])
+
+
+@app.get("/api/templates/{path:path}")
+def template(path: str):
+    return library.load(path)
+
+
+@app.delete("/api/templates/{path:path}")
+def delete_template(path: str):
+    library.delete(path)
+    return {"ok": True}
+
+
+# ---------------- plugins, agents, events
+class PluginToggle(BaseModel):
+    password: str | None = None
+
+
+@app.get("/api/plugins")
+def list_plugins():
+    return plugins.info()
+
+
+@app.post("/api/plugins/{pid}/enable")
+def enable_plugin(pid: str, t: PluginToggle):
+    plugins.set_enabled(pid, True, t.password)
+    _rebuild()
+    return plugins.info()
+
+
+@app.post("/api/plugins/{pid}/disable")
+def disable_plugin(pid: str):
+    plugins.set_enabled(pid, False)
+    _rebuild()
+    return plugins.info()
+
+
+@app.post("/api/plugins/reload")
+def reload_plugins():
+    plugins.load(force=True)
+    _rebuild()
+    return plugins.info()
+
+
+def _rebuild():
+    global hub
+    hub = Hub()   # re-pick adapters after plugin changes
+
+
+@app.get("/api/agents")
+def list_agents():
+    from . import tools
+    return [{"key": a.key, "name": a.name, "room": a.room, "source": a.source, "tools": a.tools, "model": a.model,
+             "missing_tools": [t for t in a.tools if t not in tools.TOOLS]} for a in agents.AGENTS.values()]
+
+
+@app.get("/api/tools")
+def list_tools():
+    from . import tools
+    return [{"name": n, "plugin": t.get("plugin", "core"), "description": t["schema"]["description"]} for n, t in tools.TOOLS.items()]
+
+
+@app.get("/api/events")
+def event_catalog():
+    return {"catalog": events.EVENTS, "recent": store.get("event_log", [])[-100:]}
+
+
+# ---------------- Opportunity Lab: the owner's ideas page (plugin opportunity-lab)
+from fastapi.responses import HTMLResponse  # noqa: E402
+from .security import require as _require_password  # noqa: E402
+
+
+class IdeaAction(BaseModel):
+    password: str
+    skip_test: bool = False
+    test_type: str | None = None
+    threshold: int | None = None
+    listing_url: str | None = None
+    reason: str = "owner"
+
+
+def _pipeline():
+    found = plugins.discover()
+    p = found.get("the-brain") or found.get("opportunity-lab")
+    if not p or not plugins.is_enabled(p):
+        raise HTTPException(404, "Enable the opportunity-lab plugin first")
+    return p.module("pipeline")
+
+
+@app.get("/ideas", response_class=HTMLResponse)
+def ideas_page():
+    return _pipeline().ideas_html()
+
+
+@app.get("/ideas/{slug}", response_class=HTMLResponse)
+def idea_page(slug: str):
+    return _pipeline().idea_page(slug)
+
+
+@app.post("/api/ideas/{slug}/{action}")
+def idea_action(slug: str, action: str, a: IdeaAction):
+    _require_password(a.password)
+    P = _pipeline()
+    try:
+        if action == "pick":
+            r = P.owner_pick(slug, a.skip_test, a.test_type, a.threshold)
+        elif action == "listed":
+            r = P.owner_listed(slug, a.listing_url or "")
+        elif action == "kill":
+            r = P.owner_kill(slug, a.reason)
+        else:
+            raise HTTPException(404)
+    except P.BadMove as e:
+        raise HTTPException(400, str(e))
+    return {"slug": slug, "status": r["status"]}

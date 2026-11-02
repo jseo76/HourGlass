@@ -1,0 +1,129 @@
+{
+  "product": "The Office",
+  "rooms": {
+    "office": {
+      "file": "html/The Office.html",
+      "purpose": "Where the money gets made",
+      "agents": [
+        "customer_finder",
+        "product_builder",
+        "closer"
+      ],
+      "always_on": [
+        "ledger"
+      ]
+    },
+    "lobby": {
+      "file": "html/The Lobby.html",
+      "purpose": "Marketing and customer service",
+      "agents": [
+        "marketing",
+        "retention",
+        "support"
+      ],
+      "always_on": [
+        "watchdog"
+      ]
+    }
+  },
+  "layout": {
+    "top_bar": [
+      "room switcher",
+      "menus: File Edit View Selection GitHub Agents Run Terminal Help",
+      "collected today",
+      "pause/run all agents",
+      "mode"
+    ],
+    "far_left_bar": {
+      "width": 28,
+      "opens": "left panel",
+      "views": [
+        "Agents (slot picker L/R)",
+        "Templates library (folders per agent type)",
+        "Projects",
+        "Explorer",
+        "GitHub"
+      ]
+    },
+    "left_panel": {
+      "resizable": true,
+      "default_width": 170
+    },
+    "center": {
+      "columns": [
+        {
+          "n": 1,
+          "content": "Left-slot agent: browser preview (desktop/tablet/mobile), Browser/Agent Activity tabs, usage-limit strip for limited agents"
+        },
+        {
+          "n": 2,
+          "content": "Left-slot agent: pinned goal, nested execution outline, tests & evidence, approvals"
+        },
+        {
+          "n": 3,
+          "content": "Right-slot agent: pinned goal, outline, tests, approvals"
+        },
+        {
+          "n": 4,
+          "content": "Right-slot agent: browser preview"
+        }
+      ],
+      "bottom_row": [
+        {
+          "under": 1,
+          "content": "Left-slot agent chat (thread list + messages + input)"
+        },
+        {
+          "under": "2-3",
+          "content": "Terminal / problems / output"
+        },
+        {
+          "under": 4,
+          "content": "Right-slot agent chat"
+        }
+      ],
+      "resizable": "every divider is draggable; bottom row tracks the column boundaries"
+    },
+    "right_panel": {
+      "resizable": true,
+      "default_width": 250,
+      "office_views": [
+        "Accountant AI (Ledger): invoices, auto-sweep, approval card",
+        "Closer: on-duty state, instructions, reach-out templates, deals, log",
+        "Limits & spend: password-locked caps + 24h bypass",
+        "Crypto wallet"
+      ],
+      "lobby_views": [
+        "Campaigns",
+        "Support desk",
+        "Limits & spend"
+      ]
+    },
+    "far_right_bar": {
+      "width": 28,
+      "opens": "right panel"
+    },
+    "status_bar": true
+  },
+  "style": {
+    "theme": "dark navy",
+    "bg": "#0b1220",
+    "panel": "#0e1626",
+    "card": "#131d31",
+    "border": "#1e293b",
+    "text": "#dbe3f0",
+    "muted": "#8592a8",
+    "accent": "#4f8cff",
+    "font": "Consolas, monospace 11px everywhere (dense, terminal-like)",
+    "agent_colors": {
+      "customer_finder": "#4f8cff",
+      "product_builder": "#a774ff",
+      "closer": "#3ecf8e",
+      "ledger": "#f0b84c",
+      "marketing": "#ff8a4c",
+      "retention": "#f06bb0",
+      "support": "#4fd1c5"
+    }
+  },
+  "api": "See python/office/server.py — the HTML is currently a self-contained simulation; wire its actions to these endpoints to make it live."
+}

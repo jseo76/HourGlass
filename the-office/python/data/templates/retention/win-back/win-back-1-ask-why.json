@@ -1,0 +1,9 @@
+{
+  "agent": "retention",
+  "folder": "Win-back",
+  "name": "Win-back 1 — ask why",
+  "channel": "Email",
+  "when": "Win-back 1",
+  "subject": "Quick question, {first_name}",
+  "body": "Hi {first_name}, sorry to see {business} go. What was the one thing that did not work for you? Reply and I will fix it if I can."
+}

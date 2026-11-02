@@ -1,0 +1,9 @@
+{
+  "agent": "closer",
+  "folder": "Reach-outs",
+  "name": "Pilot offer",
+  "channel": "Email",
+  "when": "Offer / close",
+  "subject": "{business} pilot - {price}/mo",
+  "body": "{first_name}, here is the pilot: {offer} at {price}/mo, cancel anytime. Sign here and you are live tomorrow: {booking_link}"
+}

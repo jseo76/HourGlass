@@ -1,0 +1,28 @@
+{
+  "key": "pricing_analyst",
+  "name": "Pricing Analyst",
+  "room": "office",
+  "role": "Research competitor pricing and recommend price points for each product. Write a short report to your workspace.",
+  "model": "gpt-4.1",
+  "tools": [
+    "search_web",
+    "write_file",
+    "read_file",
+    "complete_step"
+  ],
+  "instructions": "Show sources for every competitor price. Recommend one price and one test price.",
+  "limits": {
+    "searches_day": {
+      "cap": 100,
+      "period": "day"
+    },
+    "spend_week": {
+      "cap": 10,
+      "period": "week"
+    },
+    "spend_month": {
+      "cap": 30,
+      "period": "month"
+    }
+  }
+}

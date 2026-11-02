@@ -1,0 +1,8 @@
+{
+  "agent": "product_builder",
+  "folder": "Add-Ons",
+  "name": "Shopify app",
+  "description": "Embedded admin app",
+  "goal": "Publish a Shopify app with recurring billing",
+  "outline": "App scaffold\n  Embedded admin UI\n  Webhooks (orders, uninstall)\nBilling\n  Recurring application charge\n  Usage charges\nApp Store review\n  Listing + demo store"
+}
