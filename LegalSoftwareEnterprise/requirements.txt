@@ -1,0 +1,12 @@
+azure-functions
+azure-ai-projects
+azure-identity
+azure-cosmos
+azure-monitor-query
+opencensus-ext-azure
+fastapi
+uvicorn
+stripe
+sendgrid
+python-docx
+firecrawl-py

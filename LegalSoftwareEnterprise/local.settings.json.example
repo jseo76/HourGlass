@@ -1,0 +1,37 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+
+    "STRIPE_SECRET_KEY": "sk_test_replace_me",
+    "STRIPE_WEBHOOK_SECRET": "whsec_replace_me",
+    "SendGridApiKey": "SG.your_test_key",
+    "COSMOS_DB_ENDPOINT": "https://<account>.documents.azure.com:443/",
+    "CosmosDBConnectionString": "",
+
+    "AZURE_AIFOUNDRY_CONNECTION_STRING": "",
+    "OPPORTUNIST_AGENT_ID": "",
+    "SKEPTIC_AGENT_ID": "",
+    "SALES_CRO_AGENT_ID": "",
+    "QA_VERIFIER_AGENT_ID": "",
+    "CLOSER_AGENT_ID": "",
+    "OFFICE_C_DIRECT_REPORT_ID": "",
+    "ARCHITECT_AGENT_ID": "",
+    "DESIGNER_AGENT_ID": "",
+    "CODER_AGENT_ID": "",
+    "TESTER_AGENT_ID": "",
+    "TRAINING_EVALUATOR_AGENT_ID": "",
+    "TRAINING_PROMPTER_AGENT_ID": "",
+    "LEGAL_DOC_AGENT_ID": "",
+    "LEAD_GEN_AGENT_ID": "",
+
+    "FIRECRAWL_API_KEY": "",
+    "BUSINESS_PHYSICAL_ADDRESS": "",
+    "UNSUBSCRIBE_BASE_URL": "",
+
+    "ServiceBusConnectionString": "",
+    "APPLICATION_INSIGHTS_CONNECTION_STRING": "",
+    "AZURE_LOG_ANALYTICS_WORKSPACE_ID": ""
+  }
+}
