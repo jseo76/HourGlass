@@ -319,6 +319,103 @@ def workspace_file(key: str, path: str):
     return {"content": p.read_text(errors="replace")}
 
 
+# ---------------- products you can actually download
+#
+# The Coder writes each product into workspace/product_builder/mvp/<slug>/. These endpoints
+# turn that folder into something a human can take away, so "the Coder finished a product"
+# ends in a downloadable artifact instead of a claim.
+_BUILDER = "product_builder"
+_MVP_DIRS = ("mvp", "products", "builds")
+
+
+def _product_dir(slug: str) -> Path:
+    if not slug or "/" in slug or "\\" in slug or slug in (".", ".."):
+        raise HTTPException(400, "bad product slug")
+    root = (config.WORKSPACE / _BUILDER).resolve()
+    for name in _MVP_DIRS:
+        p = (root / name / slug).resolve()
+        if p.is_dir():
+            return p
+    raise HTTPException(404, f"no built product '{slug}' in the Coder's workspace")
+
+
+def _product_files(root: Path) -> list[dict]:
+    out = []
+    for f in sorted(root.rglob("*")):
+        if f.is_file():
+            out.append({"path": str(f.relative_to(root)).replace("\\", "/"), "bytes": f.stat().st_size})
+    return out
+
+
+@app.get("/api/products")
+def products():
+    """Every product the Coder has written to disk, with its pipeline status if we know it.
+
+    Reads the filesystem rather than the pipeline, because a product that exists on disk is
+    downloadable even when the pipeline state was never updated."""
+    root = config.WORKSPACE / _BUILDER
+    status = {}
+    try:
+        lab = plugins.plugins.get("opportunity-lab")
+        if lab:
+            pipeline = lab.module("pipeline")
+            for slug, r in pipeline.by_status(*pipeline.FLOW.keys()):
+                status[slug] = r.get("status")
+    except Exception as e:
+        problems.record("product-status", "opportunity-lab", e, detail="pipeline status unavailable")
+
+    out = []
+    for name in _MVP_DIRS:
+        d = root / name
+        if not d.is_dir():
+            continue
+        for child in sorted(d.iterdir()):
+            if not child.is_dir():
+                continue
+            files = _product_files(child)
+            out.append({
+                "slug": child.name,
+                "dir": f"{name}/{child.name}",
+                "status": status.get(child.name, "unknown"),
+                "files": len(files),
+                "bytes": sum(f["bytes"] for f in files),
+                "has_readme": any(f["path"].lower().startswith("readme") for f in files),
+                "download": f"/api/products/{child.name}/download",
+            })
+    return {"products": out, "count": len(out)}
+
+
+@app.get("/api/products/{slug}")
+def product(slug: str):
+    root = _product_dir(slug)
+    return {"slug": slug, "dir": str(root), "files": _product_files(root)}
+
+
+@app.get("/api/products/{slug}/download")
+def download_product(slug: str):
+    """A .zip of the product folder — the artifact a person downloads and uses."""
+    root = _product_dir(slug)
+    safe = "".join(c if c.isalnum() or c in "-._" else "-" for c in slug).strip("-") or "product"
+    tmp = Path(config.DATA) / "downloads"
+    tmp.mkdir(parents=True, exist_ok=True)
+    target = tmp / f"{safe}.zip"
+    _zip_dir(root, target)
+    return FileResponse(target, media_type="application/zip", filename=f"{safe}.zip")
+
+
+def _zip_dir(root: Path, target: Path) -> None:
+    """Zip a product folder. Fixed timestamps keep the bytes stable so a rebuild of the
+    same product produces an identical archive."""
+    import zipfile
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(root.rglob("*")):
+            if f.is_file():
+                info = zipfile.ZipInfo(str(f.relative_to(root)).replace("\\", "/"), (1980, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                z.writestr(info, f.read_bytes())
+
+
 # ---------------- limits
 @app.post("/api/limits/{key}/cap")
 def set_cap(key: str, c: Cap):

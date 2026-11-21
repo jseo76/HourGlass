@@ -11,7 +11,7 @@
     "send_messages"
   ],
   "python": [
-    "research",
+      "research",
     "pipeline",
     "sell",
     "inbox"
