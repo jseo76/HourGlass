@@ -159,6 +159,19 @@ def patch_template(tpl: str) -> tuple[str, list[str]]:
     apply("Customer Finder -> Coder colour", _RENAME_OLD, _RENAME_NEW)
     apply("Customer Finder -> Coder message", _RENAME_MSG_OLD, _RENAME_MSG_NEW)
 
+    # A base page may already carry an earlier copy of a block, so appending can declare the
+    # same const twice. Two declarations is a SyntaxError that only shows up in the browser --
+    # fail here instead of shipping a page that will not run.
+    for _name in ("officeProducts", "officeHealth", "officeLoadProducts"):
+        _n = tpl.count("const " + _name + "=")
+        if _n > 1:
+            raise SystemExit(
+                f"the page would declare const {_name} {_n} times, which is a SyntaxError. "
+                "Re-run from a clean master."
+            )
+        if _n == 1:
+            done.append(_name + " declared once")
+
     if missing:
         raise SystemExit("these anchors were NOT found, so these changes were NOT applied:\n"
                          + "\n".join("  - " + m for m in missing))
