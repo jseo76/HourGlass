@@ -14,7 +14,9 @@ def _file():
 def load() -> dict:
     with _lock:
         f = _file()
-        return json.loads(f.read_text()) if f.exists() else {}
+        # Explicit utf-8: the platform default is cp1252 on Windows, which
+        # mangles any non-ASCII agent or template text that gets stored.
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
 
 def save(state: dict) -> None:

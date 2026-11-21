@@ -70,13 +70,17 @@ def reset_external() -> None:
 
 
 def _read(path: Path) -> dict:
+    # Explicit utf-8: Path.read_text() uses the platform default (cp1252 on
+    # Windows), which splits multi-byte UTF-8 such as the curly quotes in the
+    # agent instruction files and fails the whole file.
+    text = path.read_text(encoding="utf-8")
     if path.suffix in (".yaml", ".yml"):
         try:
             import yaml
         except ImportError:
             raise RuntimeError("pip install pyyaml to use YAML agent files")
-        return yaml.safe_load(path.read_text())
-    return json.loads(path.read_text())
+        return yaml.safe_load(text)
+    return json.loads(text)
 
 
 def register_from_file(path: Path, source: str = "agents.d") -> AgentSpec:

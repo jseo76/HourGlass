@@ -1,0 +1,16 @@
+{
+  "id": "cline",
+  "name": "Cline (autonomous coding brain)",
+  "version": "1.0.0",
+  "description": "Runs Cline headless in the VM as each office's autonomous coding brain. Cline works with shell, file edits, tests and a browser, then reports back. Bridged to the open24-7 models on Azure Foundry via Cline's OpenAI-compatible provider.",
+  "enabled": true,
+  "permissions": [
+    "files",
+    "notify",
+    "read_state",
+    "spend"
+  ],
+  "python": [
+    "main"
+    ]
+}

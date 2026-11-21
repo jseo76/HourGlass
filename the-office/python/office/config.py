@@ -67,5 +67,5 @@ def owner_password_hash() -> str:
     """The owner password hash lives in data/owner.json (written by 'python run.py set-password')."""
     f = DATA / "owner.json"
     if f.exists():
-        return json.loads(f.read_text()).get("password_hash", "")
+        return json.loads(f.read_text(encoding="utf-8")).get("password_hash", "")
     return ""

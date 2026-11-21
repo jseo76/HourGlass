@@ -112,19 +112,55 @@ async def _err(_, e):
 
 
 # ---------------- rooms
+#
+# Each room is the master design in its own palette, built by
+# tools/room_theme.py. A room whose page has not been generated yet falls back
+# to the master so the route never 404s (which is what silently broke /brain).
+_ROOMS = {
+    "office": "The Office.html",
+    "office1": "The Office1.html",
+    "office2": "The Office2.html",
+    "cockpit": "The Cockpit.html",
+    "lobby": "The Lobby.html",
+    "counsel": "The Counsel.html",
+}
+
+
+def _room_page(name: str) -> FileResponse:
+    page = config.HTML_DIR / _ROOMS[name]
+    if not page.exists():
+        page = config.HTML_DIR / _ROOMS["office"]
+    return FileResponse(page)
+
+
 @app.get("/")
 def office():
-    return FileResponse(config.HTML_DIR / "The Office.html")
+    return _room_page("office")
+
+
+@app.get("/office1")
+def office1():
+    return _room_page("office1")
+
+
+@app.get("/office2")
+def office2():
+    return _room_page("office2")
+
+
+@app.get("/cockpit")
+def cockpit():
+    return _room_page("cockpit")
 
 
 @app.get("/lobby")
 def lobby():
-    return FileResponse(config.HTML_DIR / "The Lobby.html")
+    return _room_page("lobby")
 
 
 @app.get("/counsel")
 def counsel():
-    return FileResponse(config.HTML_DIR / "The Counsel.html")
+    return _room_page("counsel")
 
 
 config.WORKSPACE.mkdir(parents=True, exist_ok=True)

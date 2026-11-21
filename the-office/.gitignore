@@ -4,3 +4,4 @@ python/data/owner.json
 python/workspace/*
 !python/workspace/.gitkeep
 __pycache__/
+_backup/

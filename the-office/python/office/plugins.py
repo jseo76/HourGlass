@@ -247,7 +247,7 @@ class PluginManager:
         if config.PLUGINS_DIR.exists():
             for mf in sorted(config.PLUGINS_DIR.glob("*/plugin.json")):
                 try:
-                    p = Plugin(mf.parent, json.loads(mf.read_text()))
+                    p = Plugin(mf.parent, json.loads(mf.read_text(encoding="utf-8")))
                     found[p.id] = p
                 except Exception as e:
                     print(f"[plugins] skipped {mf.parent.name}: {e}")

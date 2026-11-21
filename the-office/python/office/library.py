@@ -28,7 +28,7 @@ def tree() -> dict:
     """{agent: {folder_name: [ {path, name, description} ]}}"""
     out = {}
     for root, f in _files("*/*/*.json"):
-        t = json.loads(f.read_text())
+        t = json.loads(f.read_text(encoding="utf-8"))
         prefix = "" if root == config.TEMPLATES else f"@{root.parent.name}/"
         out.setdefault(f.parts[-3], {}).setdefault(t.get("folder", f.parts[-2]), []).append(
             {"path": prefix + str(f.relative_to(root)), "name": t.get("name"), "description": t.get("description", "")})
@@ -46,7 +46,7 @@ def _path(path: str):
 
 
 def load(path: str) -> dict:
-    return json.loads(_path(path).read_text())
+    return json.loads(_path(path).read_text(encoding="utf-8"))
 
 
 def save(t: dict) -> str:
@@ -65,7 +65,7 @@ def delete(path: str) -> None:
 def find(agent: str, **match) -> list:
     out = []
     for _, f in _files(f"{agent}/*/*.json"):
-        t = json.loads(f.read_text())
+        t = json.loads(f.read_text(encoding="utf-8"))
         if all(t.get(k) == v for k, v in match.items()):
             out.append(t)
     return out
