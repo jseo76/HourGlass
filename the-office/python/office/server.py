@@ -1,5 +1,6 @@
 """HTTP API for both rooms (and for you, curl, or other agents). Run: python run.py serve  → docs at /docs"""
 import json
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -15,6 +16,25 @@ from .security import PasswordRequired
 
 app = FastAPI(title="The Office")
 hub = Hub()
+
+# Which env var each selectable provider needs. Used to reject a provider up front
+# instead of accepting it and letting every later run fail silently.
+_PROVIDER_KEYS = {
+    "": "",
+    "openai": "OPENAI_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+    "foundry": "FOUNDRY_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+    "deepseek": "DEEPSEEK_API_KEY",
+    "xai": "XAI_API_KEY",
+    "grok": "XAI_API_KEY",
+    "google": "GEMINI_API_KEY",
+    "gemini": "GEMINI_API_KEY",
+}
+_ROOM_PROVIDER_KEYS = ("office", "lobby", "counsel", "cockpit")
+
+# Restore any provider chosen in an earlier session.
+hub.room_providers.update(store.get("room_providers", {}) or {})
 
 
 @app.middleware("http")
@@ -219,15 +239,27 @@ def get_room_provider(room: str):
     return {"room": room, "provider": hub.room_providers.get(room, "")}
 
 
+@app.get("/api/providers")
+def list_providers():
+    """Every selectable provider and whether its credential is present, so the UI can
+    show why a provider is unusable instead of letting a run fail silently later."""
+    return {"providers": [{"name": p, "ready": bool(_PROVIDER_KEYS[p]) and bool(os.getenv(_PROVIDER_KEYS[p]))
+                           } for p in sorted(_PROVIDER_KEYS)],
+            "rooms": {r: hub.room_providers.get(r, "") for r in _ROOM_PROVIDER_KEYS}}
+
+
 @app.post("/api/provider/{room}")
 def set_room_provider(room: str, r: RoomProvider):
-    if room not in ("office", "lobby"):
-        raise HTTPException(400, "room must be 'office' or 'lobby'")
-    valid = {"openai", "anthropic", "foundry", "openrouter", "deepseek", "xai", "grok", "google", "gemini", ""}
-    if r.provider.lower() not in valid:
+    if room not in _ROOM_PROVIDER_KEYS:
+        raise HTTPException(400, f"room must be one of: {', '.join(sorted(_ROOM_PROVIDER_KEYS))}")
+    name = r.provider.lower().strip()
+    if name not in _PROVIDER_KEYS:
         raise HTTPException(400, f"unknown provider '{r.provider}'")
-    hub.room_providers[room] = r.provider.lower()
-    return {"room": room, "provider": hub.room_providers[room]}
+    if name and not os.getenv(_PROVIDER_KEYS[name]):
+        raise HTTPException(400, f"provider '{name}' needs {_PROVIDER_KEYS[name]} in the environment before it can be used")
+    hub.room_providers[room] = name
+    store.put("room_providers", hub.room_providers)
+    return {"room": room, "provider": name}
 
 
 # ---------------- agents
