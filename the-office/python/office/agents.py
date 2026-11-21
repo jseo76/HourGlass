@@ -32,7 +32,7 @@ class AgentSpec:
 
 AGENTS = {
     # ---------------- The Office — where the money gets made
-    "customer_finder": AgentSpec("customer_finder", "Customer Finder", "office",
+    "customer_finder": AgentSpec("customer_finder", "Coder", "office",
         "Find businesses likely to buy. Score each 0-100 on buying signals. Save 70+ leads.",
         tools=["read_document", "search_web", "save_lead", "write_file", "read_file", "complete_step"], limited=True),
     "product_builder": AgentSpec("product_builder", "Coder", "office",
