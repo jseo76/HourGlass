@@ -720,11 +720,18 @@ class IdeaAction(BaseModel):
 
 
 def _pipeline():
+    """The pipeline behind /ideas.
+
+    the-brain and opportunity-lab both expose one. Prefer the-brain when it is actually
+    enabled, but never hand back a disabled plugin's module — that returned a pipeline whose
+    routes were not mounted, so /ideas answered 404 while every other page looked healthy.
+    """
     found = plugins.discover()
-    p = found.get("the-brain") or found.get("opportunity-lab")
-    if not p or not plugins.is_enabled(p):
-        raise HTTPException(404, "Enable the opportunity-lab plugin first")
-    return p.module("pipeline")
+    for pid in ("the-brain", "opportunity-lab"):
+        p = found.get(pid)
+        if p and plugins.is_enabled(p):
+            return p.module("pipeline")
+    raise HTTPException(404, "Enable the opportunity-lab plugin first")
 
 
 @app.get("/ideas", response_class=HTMLResponse)

@@ -44,6 +44,11 @@ ROUTE_EXTRA = "'nav-office1':'/office1','nav-office2':'/office2','nav-cockpit':'
 # Where the app renders its own header actions; the download control goes beside it.
 PANEL_ANCHOR = "workFilesCount=KEYS.map(k=>(s.workspaceFiles[k]||[]).length).reduce((a,b)=>a+b,0);"
 
+# The poll loop already clears lastError on a good refresh. Hook the health check into the
+# same place so a plugin or room that failed to load shows up in the header instead of only
+# in a server log nobody reads. modeLabel already renders lastError as a red ERROR.
+HEALTH_ANCHOR = "this.setState({srv,agentList,eventsRecent:ev.recent||[],workspaceFiles:wsFiles,lastError:null});"
+
 
 def patch_template(tpl: str) -> tuple[str, list[str]]:
     """Add the missing rail entries and a downloadable-products panel. Idempotent."""
@@ -56,11 +61,17 @@ def patch_template(tpl: str) -> tuple[str, list[str]]:
     else:
         done.append("rail entries already present")
 
-    if "officeProducts" not in tpl:
+    if "officeHealth" not in tpl:
         tpl = tpl.replace(PANEL_ANCHOR, PANEL_ANCHOR + _PRODUCTS_JS, 1)
         done.append("downloadable-products panel")
     else:
         done.append("products panel already present")
+
+    if "officeHealth.call" not in tpl:
+        tpl = tpl.replace(HEALTH_ANCHOR, _HEALTH_JS, 1)
+        done.append("health banner in the header")
+    else:
+        done.append("health banner already present")
 
     return tpl, done
 
@@ -74,6 +85,14 @@ _PRODUCTS_JS = (
     "return{ok:d.ok!==false,items:d.items||[],agents:d.agents}}catch(e){"
     "return{ok:false,items:[{kind:'server',name:'engine',severity:'broken',error:'the engine is not answering ('+e.message+')'}],agents:0}}};"
     "this.officeHealth=officeHealth.bind(this);"
+)
+
+# Replaces the success branch of refresh(). Same state update, plus the health check, so a
+# broken plugin surfaces as ERROR in the header rather than looking like a healthy night.
+_HEALTH_JS = (
+    "this.setState({srv,agentList,eventsRecent:ev.recent||[],workspaceFiles:wsFiles,lastError:null});"
+    "officeHealth.call(this).then(h=>this.setState({health:h,"
+    "lastError:(h.items&&h.items.length)?h.items.map(i=>i.name+': '+(i.error||i.detail||i.severity)).join(' | '):null}));"
 )
 
 
