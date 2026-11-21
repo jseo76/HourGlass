@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agents, coinbase_business, config, events, library, outline, store
+from . import agents, coinbase_business, config, events, library, outline, problems, store
 from .hub import Hub
 from .limits import LimitExceeded, LimitGuard
 from .plugins import manager as plugins
@@ -170,7 +170,38 @@ app.mount("/workspace", StaticFiles(directory=config.WORKSPACE), name="workspace
 @app.get("/api/state")
 def state():
     return {"agents": {k: {"name": a.name, "room": a.room, "source": a.source} for k, a in agents.AGENTS.items()},
-            "limits": {k: LimitGuard(k).snapshot() for k, a in agents.AGENTS.items() if a.limited}, **hub.snapshot()}
+            "limits": {k: LimitGuard(k).snapshot() for k, a in agents.AGENTS.items() if a.limited},
+            "health": problems.summary(), **hub.snapshot()}
+
+
+@app.get("/api/health")
+def health():
+    """Everything that failed to load, plus the checks the UI cannot infer.
+
+    A problem must be visible here: a skipped agent file used to be a print()
+    nobody read, so the engine quietly ran with 5 agents instead of 23.
+    """
+    items = problems.all()
+    missing_rooms = [r for r, page in _ROOMS.items() if not (config.HTML_DIR / page).exists()]
+    if missing_rooms:
+        for r in missing_rooms:
+            items.append({
+                "kind": "room", "name": r, "severity": "degraded",
+                "error": f"{_ROOMS[r]} has not been generated",
+                "detail": "route serves the master design as a fallback",
+                "at": 0,
+            })
+    counts: dict[str, int] = {}
+    for i in items:
+        counts[i["severity"]] = counts.get(i["severity"], 0) + 1
+    return {
+        "ok": not items,
+        "count": len(items),
+        "by_severity": counts,
+        "agents": len(agents.AGENTS),
+        "rooms": {r: (config.HTML_DIR / page).exists() for r, page in _ROOMS.items()},
+        "items": items,
+    }
 
 
 @app.post("/api/tick")

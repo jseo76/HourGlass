@@ -18,7 +18,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import config, events, store
+from . import config, events, problems, store
 from .security import require as require_password
 
 PERMISSIONS = {
@@ -250,7 +250,7 @@ class PluginManager:
                     p = Plugin(mf.parent, json.loads(mf.read_text(encoding="utf-8")))
                     found[p.id] = p
                 except Exception as e:
-                    print(f"[plugins] skipped {mf.parent.name}: {e}")
+                    problems.record("plugin", mf.parent.name, e, detail=str(mf))
         return found
 
     def load(self, hub=None, force: bool = False):
@@ -260,6 +260,7 @@ class PluginManager:
             return self
         from . import agents, library, tools
         events.clear()
+        problems.clear()
         for name in [n for n, t in tools.TOOLS.items() if t.get("plugin")]:
             del tools.TOOLS[name]
         agents.reset_external()
@@ -272,13 +273,14 @@ class PluginManager:
                     self._activate(p, agents, library, tools)
                 except Exception as e:
                     p.errors.append(f"{type(e).__name__}: {e}")
+                    problems.record("plugin", p.id, e, detail="activation failed")
         if config.AGENTS_DIR.exists():
             for f in sorted(config.AGENTS_DIR.glob("*")):
                 if f.suffix in (".json", ".yaml", ".yml"):
                     try:
                         agents.register_from_file(f, source="agents.d")
                     except Exception as e:
-                        print(f"[agents.d] skipped {f.name}: {e}")
+                        problems.record("agents.d", f.stem, e, detail=str(f.name))
         self.loaded = True
         return self
 
@@ -286,6 +288,17 @@ class PluginManager:
         for t in p.m.get("tools", []):
             self._register_tool(p, tools, t, p.resolve(t["handler"]))
         for modname in p.m.get("python", []):
+            # A declared module that is missing must be reported, not raised and
+            # swallowed: plugin.json keeps listing research.py after the file is
+            # deleted, and the plugin would otherwise just lose its tools quietly.
+            declared = p.path / (modname.replace(".", "/") + ".py")
+            if not declared.exists():
+                problems.record(
+                    "plugin", p.id,
+                    f"declared python module '{modname}' is missing",
+                    detail=f"expected {declared.name} in {p.id}",
+                )
+                continue
             mod = p.module(modname)
             for obj in vars(mod).values():
                 if callable(obj) and hasattr(obj, "_office_tool"):
