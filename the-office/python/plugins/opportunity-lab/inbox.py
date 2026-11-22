@@ -52,6 +52,11 @@ def check_inbox(hub, notify=print):
     if not (host and user and pw):
         return {"skipped": "INBOX_IMAP_HOST / INBOX_USER / INBOX_PASS not set"}
     S = _load("sell")
+    # Replies are matched against Closer deals, and the Closer was removed. Say so rather than
+    # reporting "0 replies", which would read as "nobody answered".
+    if not getattr(hub, "closer", None):
+        return {"skipped": "the Closer was removed, so there are no deals to match replies "
+                           "against. Set up a replacement lead store before using this."}
     deals = {d["email"].lower(): d for d in hub.closer.snapshot()["deals"] if d.get("email")}
     done = {"replies": 0, "stops": 0, "interested": 0, "unmatched": 0}
     M = imaplib.IMAP4_SSL(host)

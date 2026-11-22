@@ -79,9 +79,13 @@ def main():
     hub = Hub()
     manager.load(hub)
     P, I = mod("pipeline"), mod("inbox")
-    notify = hub.watchdog.notifier.notify
+        # The Watchdog notifier was removed; route alerts to the outbox so they stay visible.
+    # The Watchdog notifier was removed; route alerts to the outbox so they stay visible.
+    from office.adapters import _log
 
-    def scout(brief=None, turns=70):
+    def notify(text):
+        _log("owner_alert", {"text": str(text)})
+        print("[ALERT]", text)
         b = brief or next_brief()
         run("opportunity_scout", hub, f"Research area: {b}\nCheck at least 6 specific ideas. Save every one you'd bet on; kill the rest with a reason.", turns)
 

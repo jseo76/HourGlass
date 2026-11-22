@@ -38,11 +38,7 @@ def main():
     sub.add_parser("templates")
     l = sub.add_parser("load"); l.add_argument("path")
     a = sub.add_parser("ask"); a.add_argument("agent", choices=list(agents.AGENTS)); a.add_argument("task")
-    sub.add_parser("tick")
-    n = sub.add_parser("night"); n.add_argument("--every", type=int, default=300, help="seconds between rounds")
-    sub.add_parser("briefing")
     sub.add_parser("status")
-    ex = sub.add_parser("export-training"); ex.add_argument("--out", default="training-export.jsonl")
     sub.add_parser("plugins")
     pe = sub.add_parser("plugin-enable"); pe.add_argument("id")
     pd = sub.add_parser("plugin-disable"); pd.add_argument("id")
@@ -89,11 +85,6 @@ def main():
         return
 
     hub = Hub()
-    if args.cmd == "export-training":
-        from office.export import export_training
-        n = export_training(args.out)
-        print(f"Wrote {n} rows to {args.out} — copy it to The Lab VM: python run.py import {args.out} --name <name> --kind sft")
-        return
     if args.cmd == "plugins":
         for p in plugins.info():
             flag = "ON " if p["enabled"] else "off"
@@ -126,23 +117,11 @@ def main():
         events.flush()
     elif args.cmd == "ask":
         print(agents.AgentRunner(args.agent, hub=hub).run(args.task))
-    elif args.cmd == "tick":
-        print("\n".join(hub.tick()) or "nothing to do")
-    elif args.cmd == "night":
-        print(f"Night shift started (DRY_RUN={config.DRY_RUN}). Ctrl+C to stop.")
-        while True:
-            for e in hub.tick():
-                print(time.strftime("%H:%M"), e)
-            time.sleep(args.every)
-    elif args.cmd == "briefing":
-        print(hub.watchdog.briefing())
     elif args.cmd == "status":
         s = hub.snapshot()
         print(json.dumps({"working": s["working"],
                           "ledger": {k: s["ledger"][k] for k in ("outstanding", "unswept", "pending_sweep")},
-                          "deals": len(s["closer"]["deals"]), "support_open": s["support"]["open"],
-                          "campaigns_live": s["campaigns"]["live"], "at_risk": len(s["retention"]["at_risk"]),
-                          "needs_you": [f["text"] for f in s["watchdog"]["findings"] if f["level"] == "alert"]}, indent=2))
+                              "providers": s["room_providers"]}, indent=2))
 
 
 if __name__ == "__main__":

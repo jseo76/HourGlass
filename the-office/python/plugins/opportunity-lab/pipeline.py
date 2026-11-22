@@ -148,12 +148,18 @@ def _netlify_submissions(r):
 
 def signals(slug, hub):
     r = R.load_report(slug)
-    deals = [d for d in hub.closer.snapshot()["deals"] if d.get("product") == slug]
+    # The Closer was removed: its only send path was a DryRun stub, so it could not produce a
+    # real reply. Deal-derived signals are therefore genuinely unavailable rather than zero --
+    # reporting 0 would claim "nobody replied" when the truth is "this is not measurable".
+    closer = getattr(hub, "closer", None)
+    deals = [d for d in closer.snapshot()["deals"] if d.get("product") == slug] if closer else []
     return {"waitlist_signups": _netlify_submissions(r),
             "replies": sum(1 for d in deals if d["stage"] in ("replied", "negotiating", "won")),
             "pilot_yes": sum(1 for d in deals if d.get("interest") == "pilot_yes"),
             "paid_preorders": sum(1 for d in deals if d["stage"] == "won"),
-            "contacted": sum(1 for d in deals if d["stage"] != "new")}
+            "contacted": sum(1 for d in deals if d["stage"] != "new"),
+            "note": "" if closer else "deal tracking is not wired: the Closer was removed, so "
+                                      "replies/contacted cannot be measured. Only waitlist signups are real."}
 
 
 def check_tests(hub, notify=print):

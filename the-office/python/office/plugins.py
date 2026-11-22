@@ -152,25 +152,20 @@ class PluginAPI:
         self._p("read_state"); return self.hub.snapshot()
 
     def send_message(self, channel: str, to: str, subject: str, body: str) -> str:
-        self._p("send_messages"); return self.hub.outbound.send(channel, to, subject, body)
+        self._p("send_messages")
+        # The outbound adapter was removed with the agents that used it, because its only
+        # implementation was DryRunOutbound. Refuse plainly instead of logging a fake send.
+        raise RuntimeError(
+            "no outbound channel is configured: the DryRun outbound adapter was removed. "
+            "Provide a real outbound adapter (see adapters.py) before sending messages."
+        )
 
     def notify_owner(self, text: str) -> None:
-        self._p("notify"); self.hub.watchdog.notifier.notify(f"[{self.plugin.id}] {text}")
-
-    def save_lead(self, name, contact, email="", channel="Email", value=0.0, score=0, **extra):
-        self._p("leads"); return self.hub.closer.add_lead(name, contact, email, channel, value, score, **extra)
-
-    def update_lead(self, deal_id, **fields):
-        self._p("leads"); return self.hub.closer.update_lead(deal_id, **fields)
-
-    def leads(self):
-        self._p("leads"); return self.hub.closer.snapshot()
-
-    def open_ticket(self, customer, contact, text, email="", channel="Email", subject="", mrr=0.0):
-        self._p("send_messages"); return self.hub.desk.open_ticket(customer, contact, text, email, channel, subject, mrr)
-
-    def create_campaign(self, name, channel, title, body, audience=0, scheduled_for=None):
-        self._p("send_messages"); return self.hub.campaigns.create(name, channel, title, body, f"plugin:{self.plugin.id}", audience, scheduled_for)
+        # The notifier adapter was removed with the Watchdog. Alerts now go to the outbox,
+        # which the owner can read from the UI, instead of silently doing nothing.
+        self._p("notify")
+        from .adapters import _log
+        _log("owner_alert", {"text": f"[{self.plugin.id}] {text}"})
 
     def create_invoice(self, client, amount, email=""):
         self._p("billing"); return self.hub.ledger.create_invoice(client, amount, f"plugin:{self.plugin.id}", email=email)
