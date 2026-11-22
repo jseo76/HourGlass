@@ -188,7 +188,9 @@ class PluginAPI:
         from .tools import Ctx, _safe
         p = _safe(Ctx(agent=agent), path)
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content)
+        # Explicit utf-8: the platform default is cp1252 on Windows, which corrupts any
+        # non-ASCII character an agent writes into a file the user later downloads.
+        p.write_text(content, encoding="utf-8")
         return str(p)
 
     def emit(self, name: str, payload: dict | None = None) -> None:

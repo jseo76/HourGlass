@@ -76,7 +76,11 @@ def search_web(ctx, query):
 def write_file(ctx, path, content):
     p = _safe(ctx, path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(content)
+    # Explicit utf-8. Without it Path.write_text uses the platform default, which is cp1252 on
+    # Windows, and every non-ASCII character the agent writes (em dashes, curly quotes, the
+    # arrow in "list_opportunities -> opportunity_brief") is written back as a replacement
+    # character and corrupted in the file the user downloads.
+    p.write_text(content, encoding="utf-8")
     return {"written": str(p.relative_to(ctx.workspace.resolve())), "bytes": len(content)}
 
 
@@ -84,7 +88,9 @@ def write_file(ctx, path, content):
 def read_file(ctx, path):
     if ctx.agent.startswith("the-brain/"):
         ctx = Ctx(agent=ctx.agent, hub=ctx.hub, guard=ctx.guard, search=ctx.search)
-    return _safe(ctx, path).read_text()[:20000]
+    # errors="replace" rather than strict: a file written before the encoding fix is already
+    # damaged, and raising would make it unreadable instead of merely imperfect.
+    return _safe(ctx, path).read_text(encoding="utf-8", errors="replace")[:20000]
 
 
 @tool("read_document", "Read the text of a document in this agent's workspace: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), "

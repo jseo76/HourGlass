@@ -1,9 +1,25 @@
 import pytest
 
-from office import library, outline
+from office import library, outline, tools
 from office.ledger import Ledger
 from office.limits import LimitExceeded, LimitGuard
 from office.security import PasswordRequired, set_owner_password
+
+
+def test_write_file_keeps_non_ascii_intact(tmp_path, monkeypatch):
+    """write_file used to call Path.write_text with no encoding, so on Windows every non-ASCII
+    character an agent wrote was encoded as cp1252 and came back as a replacement character in
+    the file the user downloads. Em dashes and arrows are all over this project's copy."""
+    from office import config
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    ctx = tools.Ctx(agent="product_builder")
+    sample = "Title \u2014 Test \u2192 done \u201cquoted\u201d"
+    tools.write_file(ctx, "utf8.txt", sample)
+
+    raw = (tmp_path / "product_builder" / "utf8.txt").read_bytes()
+    assert b"\xef\xbf\xbd" not in raw, "a replacement character reached the file on disk"
+    assert raw.decode("utf-8") == sample
+    assert tools.read_file(ctx, "utf8.txt") == sample
 
 
 def test_outline_roundtrip_and_advance():
