@@ -196,10 +196,16 @@ def state():
 
 @app.get("/api/health")
 def health():
-    """Everything that failed to load, plus the checks the UI cannot infer.
+    """Everything that failed to load, plus whether any work is actually happening.
 
-    A problem must be visible here: a skipped agent file used to be a print()
-    nobody read, so the engine quietly ran with 5 agents instead of 23.
+    Two different questions, and conflating them is what made this endpoint lie:
+    "did everything load?" and "is the office doing anything?". A page can load
+    perfectly and still do nothing at all, because an agent only works once it has
+    a pinned goal or someone explicitly runs it. Reporting load-success as `ok`
+    told the owner the office was fine while every agent sat idle.
+
+    `ok` therefore requires both: nothing failed to load AND work is in progress
+    or at least queued. `state` names which of the three situations this is.
     """
     items = problems.all()
     missing_rooms = [r for r, page in _ROOMS.items() if not (config.HTML_DIR / page).exists()]
@@ -211,12 +217,50 @@ def health():
                 "detail": "route serves the master design as a fallback",
                 "at": 0,
             })
+
+    working = hub.working()
+    running = sorted(k for k, v in working.items() if v)
+    goals = store.get("workspaces", {}) or {}
+
+    # An agent is "queued" when it has a goal loaded; it will work on the next run.
+    queued = sorted(k for k in goals if k not in running)
+
+    if running:
+        state, idle_note = "working", None
+    elif goals:
+        state, idle_note = "queued", (
+            f"{len(goals)} agent(s) have a goal loaded but are not running right now."
+        )
+    else:
+        state, idle_note = "idle", (
+            "No agent is working and no agent has a goal, so nothing will happen on its own. "
+            "Run an agent, or give one a goal, to start work."
+        )
+
+    if idle_note:
+        items.append({
+            "kind": "office", "name": "activity", "severity": "idle",
+            "error": idle_note,
+            "detail": f"providers: " + ", ".join(f"{r}={p or 'none'}" for r, p in sorted(hub.room_providers.items())),
+            "at": 0,
+        })
+
     counts: dict[str, int] = {}
     for i in items:
         counts[i["severity"]] = counts.get(i["severity"], 0) + 1
+
+    # `idle` is a warning, not a failure: the office loaded correctly, it is just
+    # not doing anything. Anything in `broken`/`degraded` is a real fault.
+    faults = [i for i in items if i["severity"] in ("broken", "degraded")]
+
     return {
-        "ok": not items,
+        "ok": not faults and bool(running),
+        "state": state,
+        "working": working,
+        "running": running,
+        "queued": queued,
         "count": len(items),
+        "faults": len(faults),
         "by_severity": counts,
         "agents": len(agents.AGENTS),
         "rooms": {r: (config.HTML_DIR / page).exists() for r, page in _ROOMS.items()},
@@ -478,149 +522,6 @@ async def coinbase_business_webhook(request: Request):
             hub.ledger.mark_paid(inv_id)
     return {"ok": True}
 
-
-@app.post("/api/closer/step")
-def closer_step():
-    return {"deal": hub.closer.step()}
-
-
-@app.post("/api/closer/deals/{deal_id}/reply")
-def closer_reply(deal_id: str, r: Reply):
-    return hub.closer.record_reply(deal_id, r.text, r.signed)
-
-
-@app.put("/api/closer/instructions")
-def closer_instr(t: Text):
-    hub.closer.set_instructions(t.text)
-    return {"ok": True}
-
-
-@app.put("/api/closer/auto")
-def closer_auto(t: Toggle):
-    hub.closer.set_auto(t.on)
-    return {"ok": True}
-
-
-# ---------------- The Lobby: support
-@app.post("/api/support/tickets")
-def open_ticket(t: Ticket):
-    return hub.desk.open_ticket(t.customer, t.contact, t.text, t.email, t.channel, t.subject, t.mrr)
-
-
-@app.post("/api/support/step")
-def support_step():
-    return {"ticket": hub.desk.step()}
-
-
-@app.post("/api/support/tickets/{tid}/customer-reply")
-def customer_reply(tid: str, t: Text):
-    return hub.desk.customer_reply(tid, t.text)
-
-
-@app.post("/api/support/tickets/{tid}/reply")
-def agent_reply(tid: str, t: Text):
-    return hub.desk.agent_reply(tid, t.text)
-
-
-@app.post("/api/support/tickets/{tid}/resolve")
-def resolve(tid: str, rating: int | None = None):
-    return hub.desk.resolve(tid, rating)
-
-
-@app.post("/api/support/tickets/{tid}/approve-refund")
-def approve_refund(tid: str, p: Pw, amount: float | None = None):
-    return hub.desk.approve_refund(tid, p.password, amount)
-
-
-@app.put("/api/support/instructions")
-def support_instr(t: Text):
-    hub.desk.set_instructions(t.text)
-    return {"ok": True}
-
-
-@app.put("/api/support/auto")
-def support_auto(t: Toggle):
-    hub.desk.set_auto(t.on)
-    return {"ok": True}
-
-
-# ---------------- The Lobby: campaigns
-@app.post("/api/campaigns")
-def create_campaign(c: Campaign):
-    return hub.campaigns.create(c.name, c.channel, c.title, c.body, "marketing", c.audience, c.scheduled_for)
-
-
-@app.post("/api/campaigns/publish-due")
-def publish_due():
-    return hub.campaigns.publish_due()
-
-
-@app.put("/api/campaigns/auto-publish")
-def auto_publish(t: Toggle):
-    hub.campaigns.set_auto_publish(t.on)
-    return {"ok": True}
-
-
-@app.post("/api/campaigns/{cid}/schedule")
-def schedule(cid: str, t: Text):
-    return hub.campaigns.schedule(cid, t.text)
-
-
-@app.post("/api/campaigns/{cid}/publish")
-def publish(cid: str):
-    return hub.campaigns.publish(cid)
-
-
-@app.post("/api/campaigns/{cid}/ads")
-def ads(cid: str, a: Ads):
-    return hub.campaigns.request_ads(cid, a.budget_usd, a.targeting)
-
-
-@app.post("/api/campaigns/{cid}/ads/approve")
-def approve_ads(cid: str, p: Pw):
-    return hub.campaigns.approve_ads(cid, p.password)
-
-
-@app.post("/api/campaigns/{cid}/ads/reject")
-def reject_ads(cid: str):
-    return hub.campaigns.reject_ads(cid)
-
-
-# ---------------- The Lobby: retention
-@app.post("/api/retention/accounts")
-def upsert(a: Account):
-    return hub.retention.upsert_account(**a.model_dump())
-
-
-@app.get("/api/retention/at-risk")
-def at_risk(threshold: int = 60):
-    return hub.retention.at_risk(threshold)
-
-
-@app.post("/api/retention/accounts/{aid}/cancelled")
-def cancelled(aid: str):
-    return hub.retention.cancelled(aid)
-
-
-@app.post("/api/retention/step")
-def retention_step():
-    return {"action": hub.retention.step()}
-
-
-@app.post("/api/retention/actions/{act_id}/approve")
-def approve_action(act_id: str, p: Pw):
-    return hub.retention.approve_action(act_id, p.password)
-
-
-# ---------------- watchdog
-@app.post("/api/watchdog/check")
-def watchdog_check():
-    return {"sent": hub.watchdog.check()}
-
-
-@app.get("/api/watchdog/briefing")
-def briefing():
-    return {"text": hub.watchdog.briefing()}
 
 
 # ---------------- templates

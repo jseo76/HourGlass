@@ -31,36 +31,19 @@ class AgentSpec:
 
 
 AGENTS = {
-    # ---------------- The Office — where the money gets made
-    "customer_finder": AgentSpec("customer_finder", "Coder", "office",
-        "Find businesses likely to buy. Score each 0-100 on buying signals. Save 70+ leads.",
-        tools=["read_document", "search_web", "save_lead", "write_file", "read_file", "complete_step"], limited=True),
     "product_builder": AgentSpec("product_builder", "Coder", "office",
-        "Coder. Build advanced AI and enterprise software from Opportunity Scout reports (list_opportunities → opportunity_brief): Copilot agents, "
+        "Coder. Build advanced AI and enterprise software from Opportunity Scout reports (list_opportunities -> opportunity_brief): Copilot agents, "
         "Teams/M365 apps, Graph connectors, multi-tenant Entra ID SaaS for Azure Marketplace, RAG with citations, evals, enterprise extensions. "
         "Production-grade, secure, tested code in your workspace. No placeholders. Never websites or social-media tools.",
         tools=["read_document", "write_file", "read_file", "list_files", "complete_step"]),
-    "closer": AgentSpec("closer", "Closer", "office",
-        "Contact leads and close sales using the owner's instructions and templates.",
-        tools=["read_document", "closer_pipeline", "closer_step", "ledger_status", "create_invoice", "complete_step"], instructions_from="closer"),
+    # Ledger creates the invoice; coinbase_business makes the checkout that actually pays it.
+    # This is the only pair in the office that can take money from a stranger.
     "ledger": AgentSpec("ledger", "Ledger", "office",
-        "Accountant. Invoice clients, chase overdue invoices, request sweeps to the treasury wallet.",
+        "Accountant. Invoice clients and record payments. Real money moves only through the "
+        "Coinbase Business checkout link, never from here.",
         tools=["read_document", "ledger_status", "create_invoice", "request_sweep"]),
-    # ---------------- The Lobby — marketing & customer service
-    "marketing": AgentSpec("marketing", "Marketing", "lobby",
-        "Create content and campaigns that bring qualified visitors to the money pages. Schedule posts; request ad budgets.",
-        tools=["read_document", "search_web", "create_campaign", "schedule_campaign", "request_ads", "campaign_status", "write_file", "read_file", "complete_step"],
-        limited=True),
-    "retention": AgentSpec("retention", "Retention", "lobby",
-        "Keep customers: spot churn risk, run check-ins, save offers, win-backs and annual upsells.",
-        tools=["read_document", "list_at_risk", "retention_step", "complete_step"]),
-    "support": AgentSpec("support", "Support", "lobby",
-        "Answer customer tickets fast using the support macros and the owner's instructions.",
-        tools=["read_document", "support_queue", "support_step", "reply_ticket", "resolve_ticket", "complete_step"], instructions_from="desk"),
-    "watchdog": AgentSpec("watchdog", "Watchdog", "lobby",
-        "Watch every agent, limit and approval. Alert the owner only when needed. Write the morning briefing.",
-        tools=["read_document", "watchdog_check", "morning_briefing", "ledger_status", "campaign_status", "support_queue"]),
 }
+
 _CORE = set(AGENTS)
 
 

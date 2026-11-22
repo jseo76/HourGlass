@@ -82,6 +82,8 @@ def write_file(ctx, path, content):
 
 @tool("read_file", "Read a file inside this agent's workspace.", {"path": S})
 def read_file(ctx, path):
+    if ctx.agent.startswith("the-brain/"):
+        ctx = Ctx(agent=ctx.agent, hub=ctx.hub, guard=ctx.guard, search=ctx.search)
     return _safe(ctx, path).read_text()[:20000]
 
 
@@ -96,6 +98,8 @@ def read_document(ctx, path, offset):
 
 @tool("list_files", "List files in this agent's workspace. Use '.' for the root.", {"path": S})
 def list_files(ctx, path):
+    if ctx.agent.startswith("the-brain/"):
+        ctx = Ctx(agent=ctx.agent, hub=ctx.hub, guard=ctx.guard, search=ctx.search)
     root = ctx.workspace.resolve()
     return [str(p.relative_to(root)) for p in _safe(ctx, path).rglob("*") if p.is_file()][:500]
 
@@ -113,12 +117,6 @@ def complete_step(ctx, note):
 
 
 # ---------------- The Office
-@tool("save_lead", "Save a qualified lead. Leads scoring 70+ are handed to the Closer.",
-      {"name": S, "contact": S, "email": S, "channel": {"type": "string", "enum": ["Email", "SMS", "Call"]}, "value": N, "score": I})
-def save_lead(ctx, name, contact, email, channel, value, score):
-    return {"handed_to_closer": bool(ctx.hub.closer.add_lead(name, contact, email, channel, value, score))}
-
-
 @tool("create_invoice", "Ask Ledger to invoice a client.", {"client": S, "amount": N, "email": S})
 def create_invoice(ctx, client, amount, email):
     return ctx.hub.ledger.create_invoice(client, amount, ctx.agent, email=email)
@@ -135,91 +133,3 @@ def ledger_status(ctx):
     return {"outstanding": s["outstanding"], "unswept": s["unswept"], "overdue": [i["id"] for i in ctx.hub.ledger.overdue()],
             "pending_sweep": s["pending_sweep"]}
 
-
-@tool("closer_pipeline", "List deals and their stages.", {})
-def closer_pipeline(ctx):
-    return [{k: d[k] for k in ("id", "name", "stage", "value", "followups")} for d in ctx.hub.closer.snapshot()["deals"]]
-
-
-@tool("closer_step", "Do the next sales action (sends the right template for the next deal).", {})
-def closer_step(ctx):
-    d = ctx.hub.closer.step()
-    return {"deal": d and {k: d[k] for k in ("id", "name", "stage")}}
-
-
-# ---------------- The Lobby — Support
-@tool("support_queue", "Open tickets, high urgency first.", {})
-def support_queue(ctx):
-    tk = [t for t in ctx.hub.desk.snapshot()["tickets"] if t["stage"] != "resolved"]
-    tk.sort(key=lambda t: (t["urgency"] != "high", t["opened"]))
-    return [{"id": t["id"], "customer": t["customer"], "stage": t["stage"], "tag": t["tag"], "urgency": t["urgency"],
-             "escalated": bool(t["escalated"]), "last": t["history"][-1].get("in") or t["history"][-1].get("out")} for t in tk]
-
-
-@tool("support_step", "Handle the next ticket automatically with the macros.", {})
-def support_step(ctx):
-    t = ctx.hub.desk.step()
-    return {"ticket": t and {"id": t["id"], "stage": t["stage"], "tag": t["tag"]}}
-
-
-@tool("reply_ticket", "Send a custom reply to a ticket (follow the owner's instructions).", {"ticket_id": S, "text": S})
-def reply_ticket(ctx, ticket_id, text):
-    t = ctx.hub.desk.agent_reply(ticket_id, text)
-    return {"id": t["id"], "stage": t["stage"]}
-
-
-@tool("resolve_ticket", "Mark a ticket resolved.", {"ticket_id": S})
-def resolve_ticket(ctx, ticket_id):
-    ctx.hub.desk.resolve(ticket_id)
-    return {"id": ticket_id, "stage": "resolved"}
-
-
-# ---------------- The Lobby — Marketing
-@tool("create_campaign", "Create a content item. scheduled_for: ISO datetime, or empty string for a draft.",
-      {"name": S, "channel": {"type": "string", "enum": ["blog", "x", "linkedin", "social", "email"]}, "title": S, "body": S,
-       "audience": I, "scheduled_for": S})
-def create_campaign(ctx, name, channel, title, body, audience, scheduled_for):
-    c = ctx.hub.campaigns.create(name, channel, title, body, "marketing", audience, scheduled_for or None)
-    return {"id": c["id"], "status": c["status"]}
-
-
-@tool("schedule_campaign", "Schedule a draft. when: ISO datetime.", {"campaign_id": S, "when": S})
-def schedule_campaign(ctx, campaign_id, when):
-    ctx.hub.campaigns.schedule(campaign_id, when)
-    return {"id": campaign_id, "status": "scheduled"}
-
-
-@tool("request_ads", "Request an ad budget for a campaign. Above the auto-approve limit it waits for the owner.",
-      {"campaign_id": S, "budget_usd": N, "targeting": S})
-def request_ads(ctx, campaign_id, budget_usd, targeting):
-    return ctx.hub.campaigns.request_ads(campaign_id, budget_usd, targeting)["ad"]
-
-
-@tool("campaign_status", "Live, scheduled, pending ad approvals and Marketing's usage limits.", {})
-def campaign_status(ctx):
-    s = ctx.hub.campaigns.snapshot()
-    out = {k: s[k] for k in ("live", "scheduled", "pending_ads", "limits")}
-    out["items"] = [{k: c[k] for k in ("id", "name", "channel", "status")} for c in s["items"]]
-    return out
-
-
-# ---------------- The Lobby — Retention
-@tool("list_at_risk", "Accounts with churn risk 60+.", {})
-def list_at_risk(ctx):
-    return [{k: a[k] for k in ("id", "name", "plan", "mrr", "risk")} for a in ctx.hub.retention.at_risk()]
-
-
-@tool("retention_step", "Run the next retention action (check-in, upsell or win-back).", {})
-def retention_step(ctx):
-    return {"action": ctx.hub.retention.step()}
-
-
-# ---------------- Watchdog
-@tool("watchdog_check", "Check every agent, limit, approval and SLA; alert the owner if needed.", {})
-def watchdog_check(ctx):
-    return ctx.hub.watchdog.check()
-
-
-@tool("morning_briefing", "Write the morning briefing.", {})
-def morning_briefing(ctx):
-    return ctx.hub.watchdog.briefing()

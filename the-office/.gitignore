@@ -5,3 +5,5 @@ python/workspace/*
 !python/workspace/.gitkeep
 __pycache__/
 _backup/
+
+python/data/downloads/

@@ -97,9 +97,13 @@ def test_health_endpoint_exposes_problems():
     problems.record("plugin", "x", "boom")
     payload = server.health()
     assert payload["ok"] is False
-    assert payload["count"] == 1
+    # health also reports an "idle" item when no agent is working, so the total is not
+    # fixed -- what matters is that the recorded problem is present and counted as a fault.
+    assert payload["faults"] >= 1
     assert any(i["name"] == "x" for i in payload["items"])
+    assert any(i["severity"] == "broken" for i in payload["items"])
     assert "rooms" in payload and "agents" in payload
+    assert "state" in payload and "working" in payload
 
 
 def test_state_includes_health():
@@ -108,3 +112,23 @@ def test_state_includes_health():
     problems.clear()
     problems.record("plugin", "x", "boom")
     assert server.state()["health"]["ok"] is False
+
+
+def test_health_does_not_claim_ok_while_the_office_is_idle():
+    """The bug this endpoint had: it reported ok:true whenever everything had *loaded*, even
+    with no agent working and no goal queued. The owner read that as "everything is fine"
+    while the office was doing nothing."""
+    from office import server
+    from office import store
+
+    problems.clear()
+    saved = store.get("workspaces", {})
+    store.put("workspaces", {})          # nothing queued, nothing running
+    try:
+        payload = server.health()
+    finally:
+        store.put("workspaces", saved)
+
+    assert payload["state"] == "idle"
+    assert payload["ok"] is False, "an idle office must not report ok"
+    assert any(i["kind"] == "office" for i in payload["items"])

@@ -104,8 +104,14 @@ _PRODUCTS_JS = (
 # broken plugin surfaces as ERROR in the header rather than looking like a healthy night.
 _HEALTH_JS = (
     "this.setState({srv,agentList,eventsRecent:ev.recent||[],workspaceFiles:wsFiles,lastError:null});"
-    "officeHealth.call(this).then(h=>this.setState({health:h,"
-    "lastError:(h.items&&h.items.length)?h.items.map(i=>i.name+': '+(i.error||i.detail||i.severity)).join(' | '):null}));"
+    "officeHealth.call(this).then(h=>{"
+    "const faults=(h.items||[]).filter(i=>i.severity===\x27broken\x27||i.severity===\x27degraded\x27);"
+    "this.setState({health:h,"
+    # A fault is red. An idle office is not a fault -- nothing crashed, there is simply no
+    # work queued -- so it gets its own amber status rather than reading as an error.
+    "lastError:faults.length?faults.map(i=>i.name+\x27: \x27+(i.error||i.severity)).join(\x27 | \x27):null,"
+    "idleNote:h.state===\x27idle\x27?\x27IDLE: no agent is working and no goal is set\x27:null});"
+    "}));"
 )
 
 
