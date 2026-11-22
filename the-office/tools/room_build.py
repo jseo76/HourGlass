@@ -105,28 +105,47 @@ _RENAME_MSG_NEW = ("[!working.customer_finder&&'Coder',!working.product_builder&
 
 
 
-# Kept as one line so it splices into the minified bundle without breaking it.
-_PRODUCTS_JS = (
+_JS_PRODUCTS = (
     ";const officeProducts=async()=>{try{const r=await fetch('/api/products');if(!r.ok)throw new Error('HTTP '+r.status);"
     "const d=await r.json();return d.products||[]}catch(e){this.setState({lastError:'products: '+e.message});return[]}};"
     "this.officeProducts=officeProducts.bind(this);"
+)
+_JS_HEALTH = (
     ";const officeHealth=async()=>{try{const r=await fetch('/api/health');const d=await r.json();"
     "return{ok:d.ok!==false,items:d.items||[],agents:d.agents}}catch(e){"
     "return{ok:false,items:[{kind:'server',name:'engine',severity:'broken',error:'the engine is not answering ('+e.message+')'}],agents:0}}};"
     "this.officeHealth=officeHealth.bind(this);"
-        ";const officeLoadProducts=async()=>{const ps=await officeProducts.call(this);this.setState({products:ps})};"
-        "this.officeLoadProducts=officeLoadProducts.bind(this);"
+)
+_JS_LOAD_PRODUCTS = (
+    ";const officeLoadProducts=async()=>{const ps=await officeProducts.call(this);this.setState({products:ps})};"
+    "this.officeLoadProducts=officeLoadProducts.bind(this);"
+)
+_JS_ROOMS = (
+    ";const officeRooms=async()=>{try{const r=await fetch('/api/rooms');if(!r.ok)throw new Error('HTTP '+r.status);"
+    "return await r.json()}catch(e){this.setState({lastError:'rooms: '+e.message});return{rooms:[],unassigned:[]}}};"
+    "this.officeRooms=officeRooms.bind(this);"
+)
+_JS_LOAD_ROOMS = (
+    ";const officeLoadRooms=async()=>{this.setState({rooms:(await officeRooms.call(this)).rooms||[]})};"
+    "this.officeLoadRooms=officeLoadRooms.bind(this);"
 )
 
-# Replaces the success branch of refresh(). Same state update, plus the health check, so a
-# broken plugin surfaces as ERROR in the header rather than looking like a healthy night.
+# HEAD already carries an earlier version of the health hook, which treats every item in the
+# health payload as an error. Upgrade it in place instead of appending; appending produced two
+# officeHealth.call(...) expressions and an unbalanced paren that only the browser would see.
+_HEALTH_OLD = (
+    "this.setState({srv,agentList,eventsRecent:ev.recent||[],workspaceFiles:wsFiles,lastError:null});"
+    "officeHealth.call(this).then(h=>this.setState({health:h,"
+    "lastError:(h.items&&h.items.length)?h.items.map(i=>i.name+\x27: \x27+(i.error||i.detail||i.severity)).join(\x27 | \x27):null}));"
+)
+
+# Faults are red. An idle office is not a fault -- nothing crashed, there is simply no work
+# queued -- so idleness gets its own note rather than reading as an error.
 _HEALTH_JS = (
     "this.setState({srv,agentList,eventsRecent:ev.recent||[],workspaceFiles:wsFiles,lastError:null});"
     "officeHealth.call(this).then(h=>{"
     "const faults=(h.items||[]).filter(i=>i.severity===\x27broken\x27||i.severity===\x27degraded\x27);"
     "this.setState({health:h,"
-    # A fault is red. An idle office is not a fault -- nothing crashed, there is simply no
-    # work queued -- so it gets its own amber status rather than reading as an error.
     "lastError:faults.length?faults.map(i=>i.name+\x27: \x27+(i.error||i.severity)).join(\x27 | \x27):null,"
     "idleNote:h.state===\x27idle\x27?\x27IDLE: no agent is working and no goal is set\x27:null});"
     "}));"
@@ -170,29 +189,48 @@ def patch_template(tpl: str) -> tuple[str, list[str]]:
             missing.append(label)
             return
         tpl = tpl.replace(anchor, anchor + addition, 1)
+    def inject(label: str, anchor: str, marker: str, snippet: str) -> None:
+        """Insert snippet after anchor, once per function it declares.
+
+        Guarding on the whole snippet is wrong when a later edit adds one more function to the
+        same block: the snippet no longer matches, so the block is inserted again and the
+        earlier const gets declared twice, which is a SyntaxError only the browser sees.
+        Guarding per function fixes that.
+        """
+        nonlocal tpl
+        if marker in tpl or f"const {marker}=" in tpl:
+            done.append(label + " (already applied)")
+            return
+        if anchor not in tpl:
+            missing.append(label)
+            return
+        tpl = tpl.replace(anchor, anchor + snippet, 1)
         done.append(label)
 
     apply("rail entries for office1/office2/cockpit", NAV_ANCHOR, NAV_ANCHOR + "," + NAV_EXTRA)
     apply("room routes for office1/office2/cockpit", ROUTE_ANCHOR, ROUTE_ANCHOR + "," + ROUTE_EXTRA)
-    apply_once("product + health fetchers", PANEL_ANCHOR, _PRODUCTS_JS)
+    inject("officeProducts fetcher", PANEL_ANCHOR, "officeProducts", _JS_PRODUCTS)
+    inject("officeHealth fetcher", PANEL_ANCHOR, "officeHealth", _JS_HEALTH)
+    inject("officeLoadProducts fetcher", PANEL_ANCHOR, "officeLoadProducts", _JS_LOAD_PRODUCTS)
+    inject("officeRooms fetcher", PANEL_ANCHOR, "officeRooms", _JS_ROOMS)
+    inject("officeLoadRooms fetcher", PANEL_ANCHOR, "officeLoadRooms", _JS_LOAD_ROOMS)
     apply("PROJECTS panel lists real products", _PROJECTS_OLD, _PROJECTS_NEW)
     apply("product rows clickable + downloadable", _PROJECTS_RENDER_OLD, _PROJECTS_RENDER_NEW)
-    apply("health check in the poll loop", HEALTH_ANCHOR, _HEALTH_JS)
-    apply_once("products refreshed on the poll loop", POLL_ANCHOR, " officeLoadProducts.call(this);")
-    apply_once("products/health/jobs in initial state", STATE_ANCHOR, STATE_EXTRA)
+    inject("health check in the poll loop", HEALTH_ANCHOR, "officeHealth.call", _HEALTH_JS)
+    inject("products refreshed on the poll loop", POLL_ANCHOR, "officeLoadProducts.call",
+           " officeLoadProducts.call(this);")
+    inject("room map refreshed on the poll loop", POLL_ANCHOR, "officeLoadRooms.call",
+           " officeLoadRooms.call(this);")
+    inject("products/health/jobs in initial state", STATE_ANCHOR, "products:[],", STATE_EXTRA)
+    inject("rooms in initial state", STATE_ANCHOR, "jobs:{}, rooms:[],", " rooms:[],")
     apply("Customer Finder -> Coder colour", _RENAME_OLD, _RENAME_NEW)
     apply("Customer Finder -> Coder message", _RENAME_MSG_OLD, _RENAME_MSG_NEW)
-
-    # A base page may already carry an earlier copy of a block, so appending can declare the
-    # same const twice. Two declarations is a SyntaxError that only shows up in the browser --
-    # fail here instead of shipping a page that will not run.
-    for _name in ("officeProducts", "officeHealth", "officeLoadProducts"):
+    # Every injected declaration must appear exactly once. Two is a SyntaxError that only the
+    # browser sees, so refuse to write the page rather than ship something that will not run.
+    for _name in ("officeProducts", "officeHealth", "officeLoadProducts", "officeRooms", "officeLoadRooms"):
         _n = tpl.count("const " + _name + "=")
         if _n > 1:
-            raise SystemExit(
-                f"the page would declare const {_name} {_n} times, which is a SyntaxError. "
-                "Re-run from a clean master."
-            )
+            raise SystemExit(f"const {_name} would be declared {_n} times; re-run from a clean master")
         if _n == 1:
             done.append(_name + " declared once")
 
@@ -200,7 +238,8 @@ def patch_template(tpl: str) -> tuple[str, list[str]]:
         raise SystemExit("these anchors were NOT found, so these changes were NOT applied:\n"
                          + "\n".join("  - " + m for m in missing))
     return tpl, done
-def main(argv: list[str] | None = None) -> int:
+
+
     ap = argparse.ArgumentParser(description="Wire nav + product downloads into the room pages.")
     ap.add_argument("--all", action="store_true", help="patch the master and rebuild every themed room")
     ap.add_argument("--patch", metavar="SRC", help="patch SRC in place")
@@ -260,6 +299,57 @@ def main(argv: list[str] | None = None) -> int:
     # The master itself is written last so the themed rooms are derived from the
     # temp copy and never from a half-written master.
     _write(MASTER, m_tpl, master_raw, PALETTES["green"])
+    print(f"patched {MASTER}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Wire nav, products, rooms and titles into the room pages.")
+    ap.add_argument("--all", action="store_true", help="patch the master and rebuild every themed room")
+    ap.add_argument("--patch", metavar="SRC", help="patch SRC in place")
+    ap.add_argument("--list", action="store_true", help="show what would be patched")
+    args = ap.parse_args(argv)
+
+    rooms = {"office1": "slate", "office2": "plum", "cockpit": "steel"}
+
+    if args.list or not (args.all or args.patch):
+        print(f"master      : {MASTER}")
+        print("themed rooms: " + ", ".join(f"{r} ({p})" for r, p in rooms.items()))
+        print("titles      : " + ", ".join(f"{r} -> {ROOM_TITLES[r]}" for r in rooms))
+        print("patches     : rail entries, product/room fetchers, PROJECTS panel, health, titles")
+        return 0
+
+    target = HTML_DIR / (args.patch or MASTER)
+    if not target.exists():
+        raise SystemExit(f"source not found: {target}")
+
+    raw = target.read_text(encoding="utf-8")
+    tpl, _ = load_template(raw)
+    patched, notes = patch_template(tpl)
+    for n in notes:
+        print(f"  - {n}")
+
+    if patched == tpl:
+        print("page already patched; re-theming the rooms anyway")
+
+    if args.patch:
+        _write(target.name, patched, raw, PALETTES["green"])
+        print(f"patched {target.name}")
+        return 0
+
+    tmp = HTML_DIR / "_master_patched.html"
+    _write(tmp.name, patched, raw, PALETTES["green"])
+    master_html = tmp.read_text(encoding="utf-8")
+
+    for room, palette in rooms.items():
+        r_tpl, raw_r = load_template(master_html)
+        themed, changes = remap(r_tpl, PALETTES[palette])
+        out = write_room(room, themed, raw_r, PALETTES[palette])
+        set_title(out, ROOM_TITLES[room])
+        print(f"  {out.name}: re-themed {changes} tokens, title {ROOM_TITLES[room]!r}")
+
+    tmp.unlink(missing_ok=True)
+    _write(MASTER, patched, raw, PALETTES["green"])
     print(f"patched {MASTER}")
     return 0
 

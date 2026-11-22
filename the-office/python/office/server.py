@@ -194,6 +194,48 @@ def state():
             "health": problems.summary(), **hub.snapshot()}
 
 
+@app.get("/api/rooms")
+def rooms():
+    """Which agents belong to which room, and where each one's files actually live.
+
+    Before this, a room was only a colour. Nothing connected a page to the agents
+    working for it, so "the Coder is in Office 1" was not a fact the engine could
+    answer -- the workspace on disk had no room attached to it. This makes the
+    location real: each room lists its agents, and each agent carries the
+    filesystem path its files are written to.
+    """
+    by_room: dict[str, list] = {}
+    for key, spec in sorted(agents.AGENTS.items()):
+        ws = (config.WORKSPACE / key).resolve()
+        # A room with no agents on disk still has to appear, so the UI can say so
+        # instead of showing an empty panel with no explanation.
+        entry = {
+            "key": key,
+            "name": spec.name,
+            "source": spec.source,
+            "limited": spec.limited,
+            "workspace": str(ws),
+            "files": len([p for p in ws.rglob("*") if p.is_file()]) if ws.is_dir() else 0,
+            "working": bool(hub.working().get(key)),
+        }
+        by_room.setdefault(spec.room, []).append(entry)
+
+    # The routed rooms, and which of them the rail can actually reach.
+    routes = {"office": "/", "office1": "/office1", "office2": "/office2",
+              "cockpit": "/cockpit", "lobby": "/lobby", "counsel": "/counsel"}
+    return {
+        "rooms": [
+            {"room": r, "route": routes.get(r, ""),
+             "page": _ROOMS.get(r, ""),
+             "page_exists": (config.HTML_DIR / _ROOMS[r]).exists() if r in _ROOMS else False,
+             "agents": by_room.get(r, [])}
+            for r in routes
+        ],
+        "unassigned": [k for k, a in agents.AGENTS.items()
+                       if a.room not in routes],
+    }
+
+
 @app.get("/api/health")
 def health():
     """Everything that failed to load, plus whether any work is actually happening.
