@@ -42,6 +42,24 @@ NAV_EXTRA = ("['nav-office1','icon-rocket','Office 1'],"
 ROUTE_ANCHOR = "'nav-brain':'/ideas'"
 ROUTE_EXTRA = "'nav-office1':'/office1','nav-office2':'/office2','nav-cockpit':'/cockpit'"
 
+# Recolouring a room does not rename it. The rail calls these Office 1, Office 2 and Cockpit,
+# but every generated page inherited the master's <title>The Docket</title>, so three different
+# rooms all announced themselves as the same place in the browser tab. Set here so a
+# regeneration cannot revert it.
+ROOM_TITLES = {
+    "office1": "Office 1",
+    "office2": "Office 2",
+    "cockpit": "Cockpit",
+}
+
+
+def set_title(path: Path, title: str) -> None:
+    """Rewrite a page's <title>. Safe to call repeatedly."""
+    raw = path.read_text(encoding="utf-8")
+    new = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", raw, count=1)
+    if new != raw:
+        path.write_text(new, encoding="utf-8")
+
 # Where the app renders its own header actions; the download control goes beside it.
 PANEL_ANCHOR = "workFilesCount=KEYS.map(k=>(s.workspaceFiles[k]||[]).length).reduce((a,b)=>a+b,0);"
 
@@ -235,7 +253,8 @@ def main(argv: list[str] | None = None) -> int:
         r_tpl, raw_r = load_template(master_html)
         themed, changes = remap(r_tpl, PALETTES[palette])
         out = write_room(room, themed, raw_r, PALETTES[palette])
-        print(f"  {out.name}: re-themed {changes} tokens")
+        set_title(out, ROOM_TITLES[room])
+        print(f"  {out.name}: re-themed {changes} tokens, title '{ROOM_TITLES[room]}'")
 
     tmp.unlink(missing_ok=True)
     # The master itself is written last so the themed rooms are derived from the
