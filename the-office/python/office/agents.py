@@ -15,6 +15,45 @@ SAFETY = """Rules you must follow:
 - Only write files inside your workspace.
 - Be truthful in every message and post. No fake urgency, no false claims, no fake reviews."""
 
+# The owner's visual language, taken from the room pages in html/. Products the Coder builds must
+# look like they came from the same company, so this is given to the Coder with every task. The
+# tokens are the real ones from tools/room_theme.py -- do not invent replacements.
+DESIGN = """Visual language for anything you build for a customer. Use it exactly; it is the owner's
+established design, not a suggestion. Do not substitute a default framework look.
+
+Surfaces are near-black. Never use white page backgrounds or a centred white card.
+  page background  #0a0b0d
+  panel            #0f1114
+  raised panel     #13161a
+  borders/hairlines #262c34
+  primary text     #e2e8f0
+  secondary text   #8b98a8
+  accents          #c9d4e0 (steel) or #3ec6ff (cool blue)
+
+These colours carry meaning and must never be reused for decoration:
+  #ff6b6b  error, limit reached, destructive
+  #f0b84c  needs approval, warning
+  #ffb000  links, pinned or emphasised values
+  #5ff3ff  code and file references
+  #3ecf8e  live, healthy, confirmed
+
+Type and layout:
+- System UI stack or a monospace face for anything numeric or code-like.
+- Sentence case for headings. No exclamation marks, no marketing adjectives.
+- Compact and dense: hairline dividers instead of boxes, small radii (4-6px), no drop shadows.
+- Generous but not airy vertical rhythm; the page should look like an instrument, not a brochure.
+- Every button states what it does. No "Submit"; use "Start interview", "Export brief".
+- Numbers are monospaced and right-aligned so columns line up.
+
+Tone of any user-facing copy:
+- Plain, specific, unhyped. State what the thing does and what the user must supply.
+- No promises of outcomes, no urgency, no invented statistics or testimonials.
+- If the product cannot do something, say so where the user would look for it.
+
+Deliverables are a self-contained folder with no build step and no network dependency:
+  index.html, styles.css, app.js, README.md
+Write every file as UTF-8."""
+
 
 @dataclass
 class AgentSpec:
@@ -124,6 +163,11 @@ class AgentRunner:
         w = store.get("workspaces", {}).get(self.spec.key)
         room = "The Office" if self.spec.room == "office" else "The Lobby"
         parts = [f"You are {self.spec.name} in {room}. {self.spec.role}", SAFETY]
+        if "write_file" in self.tool_names:
+            # Anything that writes files is building something a customer may see, so it gets
+            # the owner's visual language. Agents that only read or report do not need it, and
+            # it costs tokens in every prompt.
+            parts.append(DESIGN)
         if self.spec.instructions:
             parts.append(self.spec.instructions)
         if self.spec.instructions_from:
