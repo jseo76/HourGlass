@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HourGlass</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05070b;color:#e8ecf2;font:15px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.page{text-align:center;max-width:480px;padding:40px 20px}
+h1{font-size:clamp(36px,5vw,64px);font-weight:300;line-height:1.06;letter-spacing:-.03em;margin-bottom:10px}
+b{font-weight:550}
+p{color:#8e9bb5;font-size:15px;line-height:1.55;margin-bottom:28px}
+a{display:inline-block;background:#ecff28;color:#05070b;font-weight:600;font-size:15px;padding:14px 32px;border-radius:99px;text-decoration:none;transition:background .15s}
+a:hover{background:#d4e620}
+small{font:500 10.5px/1.4 monospace;color:#5e6d85;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:block}
+.i{width:10px;height:10px;border:1.5px solid #ecff28;transform:rotate(45deg);display:inline-block;margin-right:8px}
+.footer{margin-top:40px;color:#3a4560;font-size:12px}
+.footer a{background:none;color:#5e6d85;font-size:12px;padding:4px 8px;font-weight:400}
+</style>
+</head>
+<body>
+<div class="page">
+ <small><span class="i"></span>WordWorth Engine · Local</small>
+ <h1>Find the words that were <b>actually written</b>.</h1>
+ <p>Upload a brief, motion or pleading. WordWorth maps every word to the page, filters citations and reused passages, then highlights what's new. All processing happens on this computer.</p>
+ <a href="#upload" id="start">Start scanning →</a>
+ 
+ <div style="margin:20px 0;padding:14px;background:#0b1220;border-left:3pt solid #ecff28;border-radius:0 8px 8px 0;text-align:left">
+  <p style="font-size:12px;color:#b2bdcf;margin:0"><b style="color:#ecff28">Court-tested.</b> The patent-pending WordWorth and PadLock system was used to audit 18 court papers and 17 invoices in a real case. The exhibits revealed 7,989 original words billed at $29,125 — with the cost per word tripling while the hourly rate stayed nearly flat. The court dismissed the case and the State Bar opened an investigation within three days. <span style="color:#5e6d85">Past results do not guarantee outcomes.</span></p>
+ </div>
+ <div class="footer">
+  <a href="#privacy" onclick="parent.postMessage('privacy','*');return false">Privacy</a> ·
+  <a href="#guide" onclick="parent.postMessage('guide','*');return false">How it works</a>
+ </div>
+</div>
+<script>
+document.querySelector('a[href="#upload"]').addEventListener('click', function(e) {
+ e.preventDefault();
+ parent.postMessage('upload', '*');
+});
+</script>
+</body>
+</html>

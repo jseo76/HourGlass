@@ -1,0 +1,75 @@
+User message: how is the projected sales calculated? please tell me there logic behind it
+Assistant message: Good question — and an important caveat first: **the file itself has no formulas, no method note, and no source rates in it.** It's only outputs. So I can't tell you the original author's exact inputs. What I *can* tell you is the logic the numbers themselves follow — I checked it across all 1,000 rows.
+
+Here's what it does:
+
+**1. It's a full factorial — every combination**
+5 Creative × 5 Distribution × 5 Offer × 4 Paid × 2 Retention = 1,000 workflows exactly. So it's not real results, it's a simulation of every combo.
+
+**2. Sales = Net orders × a fixed price per offer**
+That part is exact, every row:
+- O1 = $26, O2 = $23, O3 = $39, O4 = $35, O5 = $30
+
+So for the top row W0388, O4: 51.458 orders × $35 = $1,801.02 sales. The price never changes by scenario.
+
+**3. Net orders come from First orders + Repeat orders, minus about 8%**
+First orders + Repeat orders is always a bit higher than Net orders — Net is about 91-93% of that sum. That ~7-9% deduction isn't labeled in the file, but it's the shape of returns / cancellations / refunds.
+
+First orders themselves are set by the combo — Creative + Distribution + Offer + Paid. The same combo always gives the same First orders, whether Retention is R1 or R2.
+
+**4. Repeat orders are tiny, and Retention is what moves them**
+Repeat = First orders × a small rate:
+- Constrained: R1 ≈ 0.82%, R2 ≈ 2.46% — so R2 is about 3x R1
+- Base: R1 ≈ 1.1%, R2 ≈ 3.3%
+- Strong LIVE: R1 ≈ 1.5%, R2 ≈ 4.4%
+
+So retention barely moves the total — it's 1-2 extra orders in most cases.
+
+**5. The three scenarios are just different levels of First orders**
+Base First orders are roughly 1.9x to 2.3x the Constrained ones, and Strong LIVE is roughly 1.15x to 1.8x Base. It's not one single multiplier — it varies by combo, which is why the ranking changes between scenarios.
+
+Paid incremental orders are a subset of First orders — 0 when Paid is P1 (no paid media), roughly 18-42% of First orders for P2/P3/P4.
+
+**6. Contribution = Sales − Media − other costs**
+Media is $600 for most rows, $0 for P1. After that, the file implies about $32-36 of other cost per net order — but that number *varies* by row, and the file doesn't break it out, so I can't tell you if that's product cost, TikTok fees, shipping, or a mix. That's why almost every Constrained contribution is negative: $35 sale − ~$33 other cost − $600 media spread over ~50 orders leaves about −$500.
+
+Walkthrough, W0388 Constrained:
+55.06 first + 1.35 repeat = 56.41, × ~91% = 51.46 net orders × $35 = $1,801 sales − $600 media − ~$1,700 other costs = −$499 contribution.
+
+So in short: the sales number is **orders × offer price**, and the orders number is a modeled lookup by combo, scaled up or down by scenario. The file doesn't show where those first-order rates came from — no traffic, conversion rate, or click data in it — so treat it as a *comparison* tool for ranking combos, not as a forecast of real sales.
+User message: so we are just lighting money on fire in hopes that one goes viral and hopefully makes up for all the losses?
+You:
+lololololololololololololol
+
+Yeah… pretty much what the numbers say. 😅
+
+You:
+that's a plan? lololololololololololololololol
+
+Pretty much — if you follow the top-ranked-by-sales ones, yeah.
+
+Look at what the file itself says: in the Constrained case, only 43 out of 1,000 workflows make any money at all, median is −$540. In Base, 410 out of 1,000 are positive, median still −$86.
+
+The ones that do make money aren't the $600 paid ones — the best Base ones are all No paid media: W0377, texture/demo → Target + hosted LIVE → two-step bundle, no paid, +$481.
+
+So no, "spend $600 and hope one goes viral" isn't a plan. The plan in the file, if there is one, is: don't pay for it, do the LIVE + bundle, and hope that goes viral.
+
+You:
+because if rebuys are what 1 or 2 if they even rebuy? that's how unfaithful tiktok shoppers are on average. while we bleed $600 a campaign? did i hear that right?
+
+You heard it right.
+
+For that top workflow W0388:
+
+55 first orders, 1.35 repeat orders in Constrained
+117 first orders, 3.8 repeat orders in Base
+So yeah — 1 or 2 rebuys, out of 55-117 new buyers. That's about 1-3% coming back, in the file's own numbers.
+
+And yes, $600 media per campaign for almost all of them — 750 of the 1,000 rows are $600, the other 250 are $0, the no-paid ones.
+
+That's why the median Constrained contribution is −$540. You're paying $600 to get ~50 orders at $35, and almost none of them come back.
+
+You:
+lololololololololol, ummm i'll make more money working the drive through at a fast food restaurant lolololololololololol
+
+Honestly? Yeah, the drive-through pays better than most of these workflows do. 😂

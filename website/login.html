@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HourGlass · License</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05070b;color:#e8ecf2;font:15px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.page{text-align:center;max-width:460px;padding:40px 20px}
+h1{font-size:clamp(32px,5vw,52px);font-weight:300;line-height:1.06;letter-spacing:-.03em;margin-bottom:8px}
+b{font-weight:550}
+p{color:#8e9bb5;font-size:14px;line-height:1.55;margin-bottom:24px}
+small{font:500 10.5px/1.4 monospace;color:#5e6d85;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:block}
+.i{width:10px;height:10px;border:1.5px solid #ecff28;transform:rotate(45deg);display:inline-block;margin-right:8px}
+.footer{margin-top:32px;color:#3a4560;font-size:12px;display:flex;gap:12px;justify-content:center}
+.footer a{background:none;color:#5e6d85;font-size:12px;padding:4px 8px;font-weight:400;text-decoration:none;cursor:pointer}
+.footer a:hover{color:#ecff28}
+form{display:grid;gap:14px;margin-top:8px}
+input{padding:14px 18px;background:#0b1220;border:1.5px solid #1c2a42;border-radius:10px;color:#eef2f8;font:15px system-ui;text-align:center;letter-spacing:.05em;font-family:monospace}
+input:focus{outline:2px solid #ecff28;border-color:#ecff28}
+input.error{border-color:#ff5959;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+button{background:#ecff28;color:#05070b;font-weight:600;font-size:15px;padding:14px 32px;border-radius:99px;border:0;cursor:pointer;transition:background .15s;min-height:48px}
+button:hover{background:#d4e620}
+button:disabled{background:#3a3e22;color:#7a7d60;cursor:not-allowed}
+#status{font-size:13px;min-height:1.5em;color:#ff8a80;margin-top:4px}
+#info{margin-top:16px;padding:14px;background:#0b1220;border-radius:8px;display:none}
+#info.show{display:block}
+#info div{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+#info label{color:#5e6d85}
+#info span{color:#ecff28;font-weight:500}
+.pill{display:inline-block;background:#ecff28;color:#05070b;font-weight:600;font-size:15px;padding:14px 32px;border-radius:99px;text-decoration:none;margin-top:8px}
+.pill:hover{background:#d4e620}
+</style>
+</head>
+<body>
+<div class="page">
+ <small><span class="i"></span>WordWorth Engine · Licensed</small>
+ <h1>Enter your <b>license key</b></h1>
+ <p>HourGlass audits billed professional time by measuring original work product. Each license key covers a set number of cases. All processing happens on this computer.</p>
+
+ <div style="margin:16px 0;padding:16px;background:#0b1220;border-left:3pt solid #ecff28;border-radius:0 8px 8px 0;text-align:left">
+  <p style="font-size:13px;color:#b2bdcf;margin-bottom:8px"><b style="color:#ecff28">Court-tested. Bar-reviewed.</b> The patent-pending WordWorth and PadLock system was first used to audit 18 court papers and 17 invoices in a real billing dispute. The exhibits showed 7,989 original words billed at $29,125 — the cost per word tripled over the case while the hourly rate barely moved. After the exhibits were filed, the court dismissed the case and the State Bar opened an investigation within three days.</p>
+  <p style="font-size:12px;color:#5e6d85;margin-bottom:0">Past results do not guarantee future outcomes. Every case is different. HourGlass produces estimates based on reproducible rules, not determinations of liability.</p>
+ </div>
+ 
+ <form onsubmit="return submitKey()">
+  <input type="text" id="key" placeholder="Enter license key" autocomplete="off" spellcheck="false" maxlength="16">
+  <label style="display:flex;align-items:flex-start;gap:10px;font-size:12px;color:#8e9bb5;text-align:left;cursor:pointer">
+   <input type="checkbox" id="agree" style="width:16px;height:16px;margin-top:2px;accent-color:#ecff28" onchange="document.getElementById('btn').disabled=!this.checked">
+   <span>I agree to the <a href="/terms" target="_blank" style="color:#ecff28">Terms of Use</a>. I understand HourGlass produces estimates, not legal opinions. I am responsible for verifying all output against original records.</span>
+  </label>
+  <button type="submit" id="btn" disabled>Unlock →</button>
+ </form>
+ <div id="status"></div>
+ 
+ <div id="info">
+  <div><label>License</label><span id="licEmail">—</span></div>
+  <div><label>Cases remaining</label><span id="licRemaining">—</span></div>
+  <div><label>Status</label><span id="licStatus">Valid</span></div>
+ </div>
+
+ <div class="footer">
+  <a onclick="parent.postMessage('privacy','*');return false">Privacy</a>
+  <a onclick="parent.postMessage('guide','*');return false">How it works</a>
+  <a href="/privacy" target="_blank">Privacy Policy</a>
+  <a href="/terms" target="_blank">Terms</a>
+ </div>
+</div>
+
+<script>
+async function submitKey() {
+  const key = document.getElementById('key').value.trim();
+  const status = document.getElementById('status');
+  const input = document.getElementById('key');
+  const btn = document.getElementById('btn');
+  
+  if (!key || key.length < 8) {
+    status.textContent = 'Enter a valid license key';
+    return false;
+  }
+  
+  btn.disabled = true;
+  btn.textContent = 'Checking...';
+  status.textContent = '';
+  
+  try {
+    const res = await fetch('/license?key=' + encodeURIComponent(key));
+    const data = await res.json();
+    
+    if (data.valid) {
+      input.className = '';
+      status.style.color = '#54ef91';
+      status.textContent = 'License valid — ' + data.remaining + ' case(s) remaining';
+      
+      // Show info
+      document.getElementById('licEmail').textContent = data.email || '—';
+      document.getElementById('licRemaining').textContent = data.remaining;
+      document.getElementById('info').classList.add('show');
+      
+      // Store key and notify parent
+      document.cookie = 'hourglass_key=' + key + ';path=/;SameSite=Strict;max-age=86400';
+      parent.postMessage('upload', '*');
+    } else {
+      input.className = 'error';
+      status.textContent = data.error || 'Invalid key';
+      status.style.color = '#ff8a80';
+      setTimeout(() => input.classList.remove('error'), 600);
+    }
+  } catch(e) {
+    status.textContent = 'Cannot reach license server';
+    status.style.color = '#ff8a80';
+  }
+  
+  btn.disabled = false;
+  btn.textContent = 'Unlock →';
+  return false;
+}
+
+// Allow direct navigation too
+document.getElementById('key').onkeydown = function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); submitKey(); }
+};
+</script>
+</body>
+</html>

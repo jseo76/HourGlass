@@ -27,7 +27,7 @@ def fmt(t):
 
 def nice_date(s):
     y, m, d = map(int, s.split("-"))
-    return date(y, m, d).strftime("%B %-d, %Y")
+    return date(y, m, d).strftime(f"%B {d}, %Y")
 
 
 def blocks(body, pleading=False):

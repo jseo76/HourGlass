@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" role="application" aria-label="HourGlass WordWorth + PadLock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HourGlass · WordWorth + PadLock</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#05070b;color:#e8ecf2;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}
+button{cursor:pointer;background:transparent;color:#cfdcf5;font:inherit;font-size:14px;border:0;padding:0;text-decoration:none;min-height:44px;padding:8px 14px;border-radius:8px}
+button:hover{color:#fff}
+button:disabled{opacity:.35;pointer-events:none}
+button.pill{background:#ecff28;color:#05070b;font-weight:600;font-size:13px;padding:10px 20px;border-radius:99px}
+button.pill:hover{background:#d4e620}
+button.pill:disabled{background:#3a3e22;color:#7a7d60}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,52px);font-weight:400;line-height:1.06;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:450;letter-spacing:-.015em}
+p{color:#8e9bb5;font-size:14px;line-height:1.55}
+small,.eyebrow{font:500 10.5px/1.4 monospace;color:#5e6d85;letter-spacing:.08em;text-transform:uppercase}
+input,select{min-width:0;max-width:100%;padding:10px 12px;background:#0d1320;border:1px solid #202a3a;border-radius:7px;color:#eef2f8;font:14px system-ui}
+input:focus,select:focus{outline:2px solid #ecff28;outline-offset:1px}
+a{color:#ecff28;text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:14px 24px;border-bottom:1px solid #151c28;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:#05070b}
+header .brand{display:flex;align-items:center;gap:10px}
+header .brand i{width:10px;height:10px;border:1.5px solid #ecff28;transform:rotate(45deg);flex:none}
+header .brand b{font-size:16px;font-weight:550;letter-spacing:-.01em}
+header small{font-size:10px;border:1px solid #1c2638;padding:3px 9px;border-radius:50px}
+nav{display:flex;gap:6px;align-items:center}
+nav button{font-size:13px;padding:6px 12px;color:#8896b0;min-height:32px}
+nav button:hover{color:#ecff28;background:#101828}
+#status{padding:10px 20px;background:#3d1f2a;color:#ffb7bb;position:sticky;top:57px;z-index:4;font-size:13px;text-align:center}
+#status:empty,[hidden]{display:none!important}
+main{max-width:820px;margin:0 auto;padding:32px 20px 60px;display:grid;gap:28px;min-height:calc(100vh - 101px)}
+section{display:grid;gap:20px}
+
+#landing{max-width:520px;margin:0 auto;width:100%}
+#drop{border:2px dashed #1c2a42;border-radius:16px;padding:40px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;background:#080d16;display:grid;gap:14px;justify-items:center}
+#drop:hover,#drop.over{border-color:#ecff28;background:#0b1220}
+#drop i{width:42px;height:52px;border:1px solid #2a3a5a;background:repeating-linear-gradient(#203048 0 1px,transparent 1px 7px) content-box;padding:8px 6px;display:block}
+#drop p{max-width:280px;margin:0 auto}
+#drop input[type=file]{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#drop .inner{position:relative}
+#queue{display:grid;gap:12px}
+#queue .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#pending{max-height:35vh;overflow:auto;display:grid;gap:4px}
+#pending>div{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#080d16;font-size:13px}
+#pending>div:hover{background:#0c1320}
+#pending span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pending button{color:#e8929a;min-height:28px;padding:4px 8px;font-size:12px}
+#queueActions{display:flex;gap:10px;flex-wrap:wrap}
+#queueActions button:first-child{color:#8896b0}
+
+#workspace{width:100%}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.fields label{display:grid;gap:4px;font-size:11px;color:#5e6d85;text-transform:uppercase;letter-spacing:.05em}
+.scroll{overflow:auto;max-height:44vh;border:1px solid #151c28;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+th{font-weight:500;color:#8c9ab8;background:#080d16;position:sticky;top:0;z-index:2;padding:10px 8px;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #111928}
+td input{width:90px}
+td input.wide{width:190px}
+td input[type=date]{width:128px}
+td select{min-width:100px}
+td button{color:#e8929a;min-height:28px;padding:2px 6px;font-size:12px}
+tr:hover td{background:#080d1640}
+.note{font-size:12px;color:#5e6d85;line-height:1.5;max-width:none}
+#review{display:flex;align-items:flex-start;gap:10px;font-size:13px}
+#review input{accent-color:#ecff28;margin-top:3px}
+
+#scanning{text-align:center;justify-items:center}
+#animCanvas{width:100%;max-width:800px;aspect-ratio:8/5;border:1px solid #151c28;border-radius:12px;display:block}
+#progress{font-size:14px;color:#8c9ab8;margin-top:8px}
+#skipAnim{font-size:13px;color:#8896b0;margin-top:4px}
+
+#busy{justify-items:center;text-align:center}
+#billing{width:100%}
+#billing details{padding:14px;border:1px solid #293448;background:#080d16;border-radius:12px;margin-bottom:10px}
+#billing summary{cursor:pointer;font-size:14px;overflow-wrap:anywhere}
+#invoiceCards{display:grid;gap:12px;min-width:0}
+
+#results{width:100%}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+#wordCount{font-size:64px;line-height:1;color:#ecff28;font-weight:300;letter-spacing:-.04em}
+#summary{font-size:15px;line-height:1.5;color:#90a0c0;margin-top:10px}
+.downloads{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.downloads a{display:inline-block;background:#ecff28;color:#05070b;font-weight:600;font-size:13px;padding:10px 20px;border-radius:99px}
+.downloads a:hover{text-decoration:none;background:#d4e620}
+.preview-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.preview-bar select{flex:1}
+#preview{width:100%;max-width:560px;border-radius:8px;display:block;margin:12px 0}
+#totalsTable table{width:100%}
+
+dialog{background:#0d1420;color:#eef2f8;border:1px solid #293448;padding:28px;max-width:min(90%,460px);border-radius:14px}
+dialog h2{font-size:18px;margin-bottom:12px}
+dialog p{font-size:14px;line-height:1.55;margin:12px 0}
+dialog::backdrop{background:#030508cc}
+dialog button{margin-top:8px}
+
+@media(max-width:700px){
+ main{padding:20px 14px 40px;gap:20px}
+ header{padding:12px 16px}
+ header small{display:none}
+ nav button{font-size:12px;padding:4px 8px}
+ h1{font-size:28px}
+ .stats{grid-template-columns:1fr}
+ #drop{padding:28px 16px}
+ .fields{grid-template-columns:1fr 1fr}
+ .scroll{max-height:38vh}
+ #animCanvas{width:98%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand"><i></i><b>WordWorth</b><small>Engine · Local</small></div>
+ <nav>
+  <button id="how">How it works</button>
+  <button id="privacy">Privacy</button>
+  <button id="reset" hidden>Clear case</button>
+ </nav>
+</header>
+
+<div id="status" role="alert"></div>
+<script>
+// Show landing iframe on page load (for HTTP mode)
+if (location.protocol.startsWith('http')) {
+  window.addEventListener('DOMContentLoaded', function() {
+    var l = document.getElementById('landing');
+    if (l) l.style.display = '';
+  });
+}
+</script>
+<iframe id="landing" title="One Tenth" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:6;background:#05070b;display:none" src="/design/landing"></iframe>
+
+<main>
+ <!-- LANDING -->
+ <section id="home">
+  <small class="eyebrow">Originality · Cost-per-word · Coordinate-level</small>
+  <h1>Find the words that were actually written.</h1>
+  <p>Upload your brief, motion or pleading. WordWorth maps words to the page, filters citations and highlights new writing.</p>
+
+  <div id="drop">
+   <div class="inner">
+    <i></i>
+    <p><strong>Drop papers &amp; invoices</strong><br><small>Searchable PDF · Invoice CSV</small></p>
+    <input type="file" id="batch" accept=".pdf,.csv" multiple aria-label="Browse files">
+   </div>
+  </div>
+
+  <button class="pill" id="papersOnly">Upload WordWorth papers</button>
+
+  <div id="queue">
+   <div class="head">
+    <small id="queuedCount" aria-live="polite"></small>
+   </div>
+   <div id="pending"></div>
+   <div id="queueActions">
+    <button id="addMore">+ Add files</button>
+    <button id="clearQueue">Clear list</button>
+    <button class="pill" id="submit" disabled>Submit</button>
+   </div>
+  </div>
+ </section>
+
+ <div id="queueGlobal" hidden style="max-width:520px;margin:0 auto;width:100%" class="bar">
+  <button id="addMoreGlobal">+ Add files</button>
+  <button id="clearQueueGlobal">Clear list</button>
+  <button class="pill" id="submitGlobal" disabled>Submit</button>
+ </div>
+
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
+   <button id="demo">Run on a sample motion →</button>
+   <small>10-stage pipeline · On this device</small>
+ </div>
+
+ <!-- WORKSPACE -->
+ <section id="workspace" hidden>
+  <div>
+   <small class="eyebrow">01 / WordWorth · Case setup</small>
+   <h2>Review the record</h2>
+  </div>
+
+  <div class="fields">
+   <label>Matter<input id="title" value="Untitled matter"></label>
+   <label>Firm<input id="firm" value="Firm under review"></label>
+   <label>Comparison $/hr<input id="rate" type="number" min="0.01" step="0.01" value="350"></label>
+   <label>Lead initials<input id="lead" placeholder="First timekeeper"></label>
+  </div>
+
+  <p class="note">Set titles, dates and group links. Same group = jointly billed. Reference = comparison only (no $). Use Exclude for pages outside writing counts (e.g. 11-21, 24).</p>
+
+  <div class="scroll" id="docScroll">
+   <table><thead><tr><th>ID</th><th>PDF title</th><th>Date</th><th>Type</th><th>Format</th><th>Group</th><th>Exclude</th><th></th></tr></thead><tbody id="docs"></tbody></table>
+  </div>
+  <button id="addPdf">+ Add papers or references</button>
+  <div class="bar"><button class="pill" id="workspaceSubmit" style="display:none">Submit added files</button></div>
+
+  <div>
+   <small class="eyebrow">02 / PadLock · Billing &amp; trust</small>
+   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <button class="pill" id="importBtn">Import invoices</button>
+    <button id="addLine">+ Enter charge</button>
+    <span id="billInfo"></span>
+   </div>
+   <p class="note">Import itemized PDFs or CSV. Verify totals and link writing charges to document groups. No invoices? Scan words only.</p>
+  </div>
+
+  <div id="billTable" hidden>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+    <select id="invoiceList" aria-label="Select invoice" style="flex:1;max-width:300px"></select>
+    <button id="removeInvoice">Remove invoice</button>
+    <button id="removeAll">Remove all charges</button>
+   </div>
+   <div class="scroll" id="billScroll">
+    <table><thead><tr><th>Task</th><th>Group</th><th>Date</th><th>By</th><th>Role</th><th>Hours</th><th>Rate</th><th>Amount</th><th>Invoice</th><th>Allow $</th><th>Reason</th><th></th></tr></thead><tbody id="entries"></tbody></table>
+   </div>
+  </div>
+
+  <div class="fields">
+   <label>Direct paid $<input id="paid" type="number" min="0" step=".01" placeholder="0"></label>
+   <label>Trust deposited $<input id="deposit" type="number" min="0" step=".01" placeholder="0"></label>
+   <label>Applied from trust $<input id="applied" type="number" min="0" step=".01" placeholder="0"></label>
+   <label>Trust refunded $<input id="refund" type="number" min="0" step=".01" placeholder="0"></label>
+  </div>
+
+  <label id="review"><input type="checkbox" id="confirmed"> I checked dates, group links, charges and payment totals against the source records.</label>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+   <button class="pill" id="run">Scan &amp; build exhibits →</button>
+   <button id="back">Cancel</button>
+  </div>
+ </section>
+
+ <!-- SCANNING -->
+ <section id="scanning" hidden>
+  <canvas id="animCanvas" width="800" height="500"></canvas>
+  <p id="progress">Processing...</p>
+  <button id="skipAnim">Skip animation</button>
+ </section>
+
+ <!-- BUSY -->
+ <section id="busy" hidden aria-live="polite">
+  <p style="text-align:center">Processing your files…</p>
+ </section>
+
+ <!-- BILLING (invoice-only results) -->
+ <section id="billing" hidden>
+  <div>
+   <small class="eyebrow">PadLock · Invoice audit</small>
+   <h2 id="billTotal"></h2>
+   <p id="billSummary"></p>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+   <button class="pill" id="addWriting">Upload WordWorth papers</button>
+   <button class="pill" id="moreBills">Upload invoices</button>
+   <a class="pill" id="billDownload" download="Exhibit B - PadLock.pdf">↓ Exhibit B</a>
+   <button id="billEdit">Revise inputs</button>
+   <button id="clearBills">Remove all invoices</button>
+  </div>
+  <p class="note">Sorted by first service date. Removing items changes only this audit. Verify extracted lines against your originals.</p>
+  <div id="invoiceCards"></div>
+ </section>
+
+ <!-- RESULTS -->
+ <section id="results" hidden>
+  <small class="eyebrow">Audit complete</small>
+  <div class="stats">
+   <div>
+    <div id="count"></div>
+    <h2>original words highlighted</h2>
+    <p id="summary"></p>
+    <div class="downloads">
+     <a id="a" download="Exhibit A - WordWorth.pdf">↓ Exhibit A</a>
+     <a id="b" download="Exhibit B - PadLock.pdf">↓ Exhibit B</a>
+    </div>
+    <p class="note">Model estimates only. Review highlights, pace assumptions and flags against your records. Download before clearing.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+     <button id="edit">← Revise inputs</button>
+     <button id="again">Scan another matter</button>
+    </div>
+   </div>
+   <div>
+    <div class="preview-bar">
+     <button id="prev" disabled>← Prev</button>
+     <select id="pageList" aria-label="Source page" style="flex:1"></select>
+     <button id="next" disabled>Next →</button>
+    </div>
+    <p id="pageInfo" class="note" aria-live="polite" style="min-height:1.5em"></p>
+     <img id="preview" alt="Highlighted source page" hidden>
+   </div>
+  </div>
+  <div class="scroll" id="totalsScroll">
+   <table><thead><tr><th>Group</th><th>Documents</th><th>Original</th><th>Billed</th><th>Per word</th><th>Pace estimate</th></tr></thead><tbody id="totals"></tbody></table>
+  </div>
+ </section>
+</main>
+
+<dialog id="dialog">
+ <h2 id="dialogTitle"></h2>
+ <p id="dialogBody"></p>
+ <p id="detail" style="display:none"></p>
+ <button class="pill" id="close">Got it</button>
+</dialog>
+
+<input type="file" id="files" accept=".pdf" multiple hidden>
+<input type="file" id="invoices" accept=".pdf,.csv" multiple hidden>
+<div id="movie" hidden style="position:fixed;inset:0;z-index:8;background:#05070b;display:flex;flex-direction:column">
+ <div style="display:flex;align-items:center;gap:12px;padding:12px 18px">
+  <small>One Tenth · Illustrative scan</small>
+  <span style="flex:1">Processing your files…</span>
+  <button class="pill" id="skip">Skip animation</button>
+ </div>
+ <iframe title="One Tenth scanner animation" id="animation" sandbox="allow-scripts" style="flex:1;width:100%;border:0"></iframe>
+</div>
+<script src="./scanner.js"></script>
+</body>
+</html>

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HourGlass — Developer Handoff Handbook</title>
+<style>
+@page{size:Letter;margin:50pt 48pt 48pt 48pt}
+body{font-family:'Liberation Sans',Arial,sans-serif;color:#111;font-size:10pt;line-height:1.45}
+h1{font-size:22pt;margin:0 0 6pt;letter-spacing:-.02em}
+h2{font-size:14pt;margin:18pt 0 6pt;border-bottom:1.5pt solid #111;padding-bottom:3pt}
+h3{font-size:11pt;margin:12pt 0 4pt}
+p{margin:0 0 8pt}
+code{font:9pt 'Liberation Mono',Consolas,monospace;background:#f0f0f0;padding:1pt 4pt;border-radius:2pt}
+pre{font:9pt 'Liberation Mono',Consolas,monospace;background:#f5f5f5;padding:8pt 10pt;border-left:3pt solid #ecff28;margin:6pt 0 10pt;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:8pt 0 12pt}
+th,td{border:.5pt solid #888;padding:4pt 6pt;vertical-align:top;text-align:left}
+th{background:#eee;font-weight:bold}
+ul{margin:0 0 8pt;padding-left:18pt}
+li{margin-bottom:3pt}
+.note{font-size:8.5pt;color:#555;background:#fff8e1;padding:6pt 8pt;border-left:3pt solid #ecff28;margin:8pt 0}
+.warn{font-size:8.5pt;color:#b00020;background:#fff5f5;padding:6pt 8pt;border-left:3pt solid #b00020;margin:8pt 0}
+.pb{page-break-after:always}
+.toc a{color:#111;text-decoration:none}
+.toc td:first-child{white-space:nowrap;color:#555}
+</style>
+</head>
+<body>
+
+<h1>HourGlass — Developer Handoff Handbook</h1>
+<p>WordWorth + PadLock: Auditing Billed Professional Time by Measuring Original Work Product</p>
+<p>Patent Pending. U.S. Provisional Patent Application. Inventor: Yoo Jin Jean Seo.</p>
+<p>Prepared December 22, 2026. Confidential — contains license keys and deployment secrets.</p>
+
+<div class="pb"></div>
+
+<h2>Table of Contents</h2>
+<table class="toc">
+<tr><td>1</td><td><a href="#files">File Inventory — Where Everything Lives</a></td></tr>
+<tr><td>2</td><td><a href="#architecture">Architecture — How the System Works</a></td></tr>
+<tr><td>3</td><td><a href="#engine">The Engine — WordWorth + PadLock Explained</a></td></tr>
+<tr><td>4</td><td><a href="#pipeline">The 10-Stage Classification Pipeline</a></td></tr>
+<tr><td>5</td><td><a href="#patent">Patent Linkage — How the Code Maps to the Filing</a></td></tr>
+<tr><td>6</td><td><a href="#license">License System — How Keys Work</a></td></tr>
+<tr><td>7</td><td><a href="#deploy">Deployment — Step-by-Step</a></td></tr>
+<tr><td>8</td><td><a href="#secrets">Secrets and Keys</a></td></tr>
+<tr><td>9</td><td><a href="#api">API Reference — All Endpoints</a></td></tr>
+<tr><td>10</td><td><a href="#trouble">Troubleshooting — Common Issues</a></td></tr>
+<tr><td>11</td><td><a href="#legal">Legal Protection Summary</a></td></tr>
+<tr><td>12</td><td><a href="#next">Next Steps — What to Improve</a></td></tr>
+</table>
+
+<div class="pb"></div>
+
+<h2 id="files">1. File Inventory — Where Everything Lives</h2>
+
+<p>Main project root:</p>
+<pre>C:\Users\Bunbunz\Documents\jseo76\Hour Glass Dec 2026\HourGlass\</pre>
+
+<h3>Core Engine Files</h3>
+<table>
+<tr><th>File</th><th>Lines</th><th>Purpose</th></tr>
+<tr><td><code>wordworth\engine.py</code></td><td>~233</td><td>Core engine: reads PDFs, classifies every word, runs 8-token shingle isolation</td></tr>
+<tr><td><code>wordworth\wordworth.py</code></td><td>~193</td><td>Exhibit A generator: word counts, cost estimates, yellow-highlighted PDFs</td></tr>
+<tr><td><code>wordworth\report.py</code></td><td>~65</td><td>Shared PDF styling, title pages, footers, disclaimers, watermarks</td></tr>
+<tr><td><code>wordworth\court_formats.py</code></td><td>~600</td><td>49 court/state/document format presets for dropdown classification</td></tr>
+<tr><td><code>padlock\padlock.py</code></td><td>~130</td><td>Exhibit B generator: charge flagging engine with 15+ rule categories</td></tr>
+<tr><td><code>padlock\report.py</code></td><td>~68</td><td>Shared PDF styling for PadLock (duplicate of wordworth/report for independence)</td></tr>
+</table>
+
+<h3>Website / Frontend Files</h3>
+<table>
+<tr><th>File</th><th>Lines</th><th>Purpose</th></tr>
+<tr><td><code>website\app.py</code></td><td>~520</td><td>Flask server: all API endpoints, authentication, license gating</td></tr>
+<tr><td><code>website\index.html</code></td><td>~305</td><td>Main SPA: landing, workspace, scanning animation, results</td></tr>
+<tr><td><code>website\scanner.js</code></td><td>~800</td><td>All frontend logic: file queue, API calls, Canvas animation, state machine</td></tr>
+<tr><td><code>website\login.html</code></td><td>~80</td><td>License key entry page with click-through ToS acceptance</td></tr>
+<tr><td><code>website\landing.html</code></td><td>~55</td><td>Splash page with court-tested testimonial (shown before login)</td></tr>
+<tr><td><code>website\animation.html</code></td><td>~130</td><td>10-stage geometric Canvas animation displayed during scanning</td></tr>
+<tr><td><code>website\license_manager.py</code></td><td>~170</td><td>License key generation, validation, case tracking, admin CLI</td></tr>
+<tr><td><code>website\terms.html</code></td><td>~100</td><td>Terms of Use (12 sections)</td></tr>
+<tr><td><code>website\privacy.html</code></td><td>~95</td><td>Privacy Policy (GDPR/CCPA/COPPA compliant)</td></tr>
+</table>
+
+<h3>Deployment Files</h3>
+<table>
+<tr><th>File</th><th>Purpose</th></tr>
+<tr><td><code>website\requirements.txt</code></td><td>Python dependencies</td></tr>
+<tr><td><code>website\Procfile</code></td><td>Process declaration for cloud hosts (Heroku, Railway, etc.)</td></tr>
+<tr><td><code>website\runtime.txt</code></td><td>Python version pin</td></tr>
+<tr><td><code>website\startup.sh</code></td><td>Startup script: install deps + launch</td></tr>
+<tr><td><code>website\.gitignore</code></td><td>Files excluded from version control</td></tr>
+<tr><td><code>website\licenses.json</code></td><td>License key database (auto-generated, gitignored)</td></tr>
+</table>
+
+<h3>Desktop Shortcuts</h3>
+<pre>C:\Users\Bunbunz\Desktop\HourGlass Local\Start HourGlass.cmd     ← launches the website
+C:\Users\Bunbunz\Desktop\HourGlass Local\Manage Licenses.cmd    ← admin license list</pre>
+
+<h3>Sample Case (Hale Divorce)</h3>
+<pre>sample_case\out\  ← 288 files: case.json, firms.json, documents.json, entries.json,
+                     ledger.json, words.json, wordworth.json, padlock.json,
+                     documents\*.pdf (93 PDFs), reports\Exhibit A*.pdf, Exhibit B*.pdf</pre>
+
+<h3>Enara Case Data</h3>
+<pre>_enara_case\  ← Reconstructed Enara case: documents.json, entries.json, firms.json,
+                documents\*.pdf (18 PDFs), engine_patent.py (extracted from patent filing),
+                run_with_presets.py (test script), analyze_e01.py (debug script)</pre>
+
+<div class="pb"></div>
+
+<h2 id="architecture">2. Architecture — How the System Works</h2>
+
+<pre>
+                        ┌─────────────────────────────────┐
+                        │         User's Browser           │
+                        │  (index.html + scanner.js)       │
+                        │                                  │
+                        │  1. Enter license key (login)    │
+                        │  2. Drop PDFs + invoices         │
+                        │  3. Confirm metadata (dates,     │
+                        │     types, court format)          │
+                        │  4. Click "Scan & build exhibits" │
+                        │  5. View results + download PDFs │
+                        └──────────┬──────────────────────┘
+                                   │ HTTP POST (multipart form)
+                                   ▼
+                        ┌─────────────────────────────────┐
+                        │       Flask Server (app.py)      │
+                        │                                  │
+                        │  /license    → validate key      │
+                        │  /prepare    → parse PDFs/CSVs   │
+                        │  /audit      → run engines       │
+                        │  /preview    → highlighted pages │
+                        │  /court-formats → format presets │
+                        └──────────┬──────────────────────┘
+                                   │ calls engine functions
+                                   ▼
+                        ┌─────────────────────────────────┐
+                        │     engine.py (WordWorth)         │
+                        │                                  │
+                        │  words_of()     → extract text   │
+                        │  classify()     → label regions  │
+                        │  shingles()     → 8-word window  │
+                        │  run()          → full pipeline  │
+                        └──────────┬──────────────────────┘
+                                   │
+                        ┌──────────┴──────────────────────┐
+                        │                                 │
+                        ▼                                 ▼
+              ┌──────────────────┐           ┌──────────────────┐
+              │  wordworth.py    │           │   padlock.py     │
+              │  Exhibit A       │           │   Exhibit B      │
+              │                  │           │                  │
+              │  • Word counts   │           │  • Charge flags  │
+              │  • Cost/word     │           │  • Categories    │
+              │  • Pace estimates│           │  • Allowances    │
+              │  • Yellow PDF    │           │  • Proof requests│
+              │  • Summary pages │           │  • Trust recon.  │
+              └──────────────────┘           └──────────────────┘
+</pre>
+
+<div class="note"><b>Key design principle:</b> All document processing happens in server memory (RAM). PDFs are never written to disk. No copies of uploaded documents are retained after the HTTP response completes.</div>
+
+<div class="pb"></div>
+
+<h2 id="engine">3. The Engine — WordWorth + PadLock Explained</h2>
+
+<h3>WordWorth: What the Writing Was Actually Worth</h3>
+
+<p><b>Input:</b> PDFs of court papers (pleadings, letters, emails, forms, orders, reports, records) + time entries + timekeeper rates</p>
+<p><b>Output:</b> Exhibit A PDF — every paper with original words highlighted in fluorescent yellow, cover sheet per document, summary tables showing word counts, billed amounts, cost per word, escalation over time, and reasonable-cost estimates</p>
+
+<p><b>How it works (simplified):</b></p>
+<ol>
+<li>Read every word from every PDF with its exact x,y position, font, and size</li>
+<li>Sort words into regions: banner, caption, body, margin, signature, form text</li>
+<li>Mask quotations and legal citations</li>
+<li>Process documents in date order — build a set of every 8-word sequence already seen</li>
+<li>Any word inside an 8-word run matching an earlier document is marked "copied"</li>
+<li>Words repeated within the same paper are marked "repeated"</li>
+<li>Whatever remains is "wrote" — original writing (highlighted in yellow)</li>
+<li>Match billing entries to each paper, compute cost per word, estimate reasonable cost at standard drafting pace (270 words/hour for briefs, 540-1,080 for routine papers)</li>
+</ol>
+
+<h3>PadLock: Flagging Padded and Unsupported Charges</h3>
+
+<p><b>Input:</b> Itemized time entries + expense entries + engagement terms + payment ledger + WordWorth results</p>
+<p><b>Output:</b> Exhibit B PDF — every non-drafting charge flagged with category, reason, allowed amount, and the specific record to request as proof</p>
+
+<p><b>Rule categories (15+):</b></p>
+<ul>
+<li>The firm's own business (billing/collections) — allowed: $0</li>
+<li>Senior partner reviewing associate's work — allowed: $0</li>
+<li>Multiple lawyers at the same event — allowed: lead attorney only</li>
+<li>More than one lawyer reading the same document — allowed: one</li>
+<li>Clerical work billed as professional time — allowed: $0 or paralegal rate</li>
+<li>Minimum charges (0.2-hour billing increments) — allowed: 0.1 hour</li>
+<li>Long client calls with no task recorded — allowed: 0.3 hour</li>
+<li>Several tasks lumped in one entry (block billing) — allowed: 75%</li>
+<li>Research not tied to a filing — allowed: 50%</li>
+<li>Leaving the case (discharge work) — allowed: $0</li>
+<li>New firm re-reading the file — allowed: 4 hours for lead</li>
+<li>Rate increase without client agreement — allowed: engagement rate</li>
+<li>Sanctions billed to client — allowed: $0</li>
+<li>Markup on outside vendor costs — allowed: net of markup</li>
+<li>Drafting not priced by the word — allowed: priced by WordWorth</li>
+</ul>
+
+<div class="pb"></div>
+
+<h2 id="pipeline">4. The 10-Stage Classification Pipeline</h2>
+
+<p>Every word on every page goes through exactly these stages in order:</p>
+
+<table>
+<tr><th>#</th><th>Stage</th><th>What it does</th><th>Code reference</th></tr>
+<tr><td>1</td><td>Ingestion & Spatial Mapping</td><td>Reads every word with its bounding box, font, and size from the PDF's raw dictionary</td><td><code>words_of()</code></td></tr>
+<tr><td>2</td><td>Spatial Sorting</td><td>Sorts words by vertical (y) then horizontal (x) position</td><td>Line 56: <code>ws.sort()</code></td></tr>
+<tr><td>3</td><td>Bounded Margin Amputation</td><td>Excludes banner (y &lt; 45) and footer (y &gt; 750)</td><td>Lines 87-91</td></tr>
+<tr><td>4</td><td>Pleading Margin Erasure</td><td>Excludes left-margin pleading line numbers (x &lt; detected margin)</td><td>Lines 74-84</td></tr>
+<tr><td>5</td><td>Caption Line Detection</td><td>Finds horizontal rules in PDF drawings to identify caption bottom</td><td><code>caption_bottom()</code></td></tr>
+<tr><td>6</td><td>Caption/Header Classification</td><td>Excludes attorney block, case number, title, letterhead</td><td>Lines 89-96</td></tr>
+<tr><td>7</td><td>Citation Pruning</td><td>Masks recognized Cal./Ariz./Fed. legal citations</td><td>Lines 148-155</td></tr>
+<tr><td>8</td><td>Quotation Masking</td><td>Masks text inside double quotation marks (&gt;=3 tokens)</td><td>Lines 146-150</td></tr>
+<tr><td>9</td><td>8-Word Token Window</td><td>Sliding window of 8 normalized tokens checked against corpus (all earlier docs) and own (this doc)</td><td><code>shingles()</code> + <code>run()</code></td></tr>
+<tr><td>10</td><td>Yellow Highlight Verdict</td><td>Remaining words classified as "wrote" — highlighted in fluorescent yellow in Exhibit A</td><td>Lines 175-185</td></tr>
+</table>
+
+<p><b>Classification precedence (tested in order):</b> quote → cite → copy/repeat → punctuation → wrote. A word inside quotation marks that was also copied is reported as a quote, not a copy.</p>
+
+<div class="pb"></div>
+
+<h2 id="patent">5. Patent Linkage — How the Code Maps to the Filing</h2>
+
+<p>The provisional patent application covers the <b>method</b> — the 8-token shingle isolation loop, the spatial coordinate classification, and the chronological corpus comparison. These are the patentable elements, not the specific detection thresholds.</p>
+
+<table>
+<tr><th>Patent Claim</th><th>Where in Code</th></tr>
+<tr><td>Window size is exactly 8 tokens</td><td><code>N = 8</code>, <code>engine.py</code> line 16</td></tr>
+<tr><td>Shingle builder with no normalization of its own</td><td><code>shingles()</code>, lines 128-129</td></tr>
+<tr><td>Normalization before shingling (lowercase, curly apostrophe)</td><td><code>norm()</code>, lines 124-125</td></tr>
+<tr><td>"copy" = found in a previously processed document</td><td>Line 165: "earlier document"</td></tr>
+<tr><td>"repeat" = found earlier in the same document</td><td>Line 165: "earlier in this document"</td></tr>
+<tr><td>per-document set (own) and case-wide set (corpus)</td><td>Line 135 (corpus init), line 162 (own init)</td></tr>
+<tr><td>Quote mask applied BEFORE copy detection</td><td>Lines 146-150, then 175-185</td></tr>
+<tr><td>Documents processed in date order</td><td>Line 134: <code>sorted(..., key=lambda d: (d["date"], d["id"]))</code></td></tr>
+<tr><td>Corpus includes excluded parts (captions, headers, signatures)</td><td>Lines 186-188: <code>w[3] not in ("banner", "margin")</code></td></tr>
+<tr><td>Only "wrote" words highlighted in yellow</td><td><code>wordworth.py</code> lines 147-157</td></tr>
+</table>
+
+<p><b>What the patent filing does NOT protect:</b> The specific y=45 banner threshold, the 90-point margin width, the California-only CITE regex, or any of the font-based form detection. Those are configurable implementation details — the patent protects the method of using spatial coordinates + 8-word shingles + chronological corpus to classify words, regardless of the specific numbers used.</p>
+
+<p><b>Appendix B</b> (filed with the provisional patent) contains the <b>original</b> engine.py and wordworth.py source code. The current engine has minor enhancements (AZ_CITE for Arizona citations, detect_pleading_rules for dynamic margin detection, excluded_pages for user-specified page exclusion) but the core methodology is identical. A copy of the Appendix B engine is preserved at <code>_enara_case\engine_patent.py</code>.</p>
+
+<div class="pb"></div>
+
+<h2 id="license">6. License System — How Keys Work</h2>
+
+<h3>Key Generation</h3>
+<pre>cd website
+python license_manager.py generate client@email.com 10</pre>
+<p>This creates a 16-character hex key hashed from the email + case limit + secret seed. The key is stored in <code>licenses.json</code>.</p>
+
+<h3>Key Validation</h3>
+<p>When a user enters their key on the login page, the <code>/license</code> endpoint validates it without consuming a credit. The response includes: valid (bool), email, max_cases, cases_used, remaining.</p>
+
+<h3>Credit Consumption</h3>
+<p>When the user runs an audit (clicks "Scan & build exhibits"), the <code>/audit</code> endpoint checks the <code>hourglass_key</code> cookie, validates the license, runs the engines, and <b>then</b> consumes one case credit. Credits are consumed per audit, not per document.</p>
+
+<h3>Admin Commands</h3>
+<pre>python license_manager.py list                          ← show all keys
+python license_manager.py generate email@x.com 5        ← create new key (5 cases)
+python license_manager.py disable 8c96a9f4              ← revoke a key
+python license_manager.py enable 8c96a9f4               ← re-enable a key</pre>
+
+<h3>Rate Limits</h3>
+<ul>
+<li>Max 50 PDFs per audit</li>
+<li>Max 200 MB total upload</li>
+<li>Max 3 concurrent sessions per key (same key can't be used from 3+ IPs simultaneously)</li>
+</ul>
+
+<div class="pb"></div>
+
+<h2 id="deploy">7. Deployment — Step-by-Step</h2>
+
+<h3>Prerequisites</h3>
+<ul>
+<li>Python 3.12+</li>
+<li>pip</li>
+<li>Git (optional, for version control)</li>
+<li>A server with &gt;= 1 GB disk space (Chromium browser is ~300MB)</li>
+<li>A domain name pointed to the server (whoneedsher.lol)</li>
+</ul>
+
+<h3>Option A: Local Development (Windows)</h3>
+<pre>cd "C:\Users\...\Hour Glass Dec 2026\HourGlass\website"
+pip install -r requirements.txt
+playwright install chromium
+python -X utf8 app.py
+:: Opens at http://127.0.0.1:{random_port}/?key={token}</pre>
+
+<h3>Option B: Cloud Deployment</h3>
+<pre># 1. Clone/copy the website folder to your server
+scp -r website/ user@yourserver.com:/home/user/hourglass/
+
+# 2. SSH into the server
+ssh user@yourserver.com
+
+# 3. Install dependencies
+cd /home/user/hourglass
+pip install -r requirements.txt
+playwright install chromium
+
+# 4. Set the license secret
+export HOURGLASS_SECRET="your-random-string-here-keep-it-safe"
+
+# 5. Start the server
+python -X utf8 app.py
+
+# 6. (Recommended) Use a process manager
+#    systemd, supervisord, or pm2 to keep it running
+</pre>
+
+<h3>Option C: Docker (if you prefer containers)</h3>
+<p>Create a <code>Dockerfile</code> in the website directory:</p>
+<pre>FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+RUN playwright install chromium --with-deps
+COPY . .
+ENV HOURGLASS_SECRET=change-me
+EXPOSE 8000
+CMD ["python", "-X", "utf8", "app.py"]</pre>
+
+<h3>DNS Configuration (Porkbun for whoneedsher.lol)</h3>
+<p>Add a CNAME or A record pointing whoneedsher.lol to your server's IP or hostname. If using a cloud service that provides a URL (e.g., yourname.herokuapp.com), add a CNAME record.</p>
+
+<div class="warn"><b>IMPORTANT:</b> After deployment, change the HOURGLASS_SECRET environment variable to a random string. This is the cryptographic seed for all license keys. If it leaks, anyone can generate valid keys. The current test secret is "change-me-in-production" — do NOT deploy with this value.</div>
+
+<div class="pb"></div>
+
+<h2 id="secrets">8. Secrets and Keys</h2>
+
+<h3>Current License Keys</h3>
+<table>
+<tr><th>Key (first 8 chars)</th><th>Email</th><th>Max Cases</th><th>Used</th><th>Status</th></tr>
+<tr><td>8c96a9f4...</td><td>jean@evolue.com</td><td>10</td><td>0</td><td>ACTIVE</td></tr>
+<tr><td>f2b0d337...</td><td>smoketest@test.com</td><td>2</td><td>1</td><td>ACTIVE</td></tr>
+<tr><td>1fd43353...</td><td>test@test.com</td><td>2</td><td>0</td><td>ACTIVE</td></tr>
+</table>
+
+<div class="warn"><b>Full keys are in licenses.json in the website folder. This file is gitignored — never commit it to version control.</b></div>
+
+<h3>Environment Variables</h3>
+<table>
+<tr><th>Variable</th><th>Purpose</th><th>Default</th></tr>
+<tr><td><code>HOURGLASS_SECRET</code></td><td>Cryptographic seed for license key generation</td><td>"change-me-in-production"</td></tr>
+</table>
+
+<h3>Auto-Generated Secrets</h3>
+<p>On each launch, <code>app.py</code> generates a random <code>KEY</code> (32-char URL-safe token) used as the session authentication token. This is printed to the console and embedded in the launch URL. For production, users authenticate via the license key cookie instead.</p>
+
+<div class="pb"></div>
+
+<h2 id="api">9. API Reference — All Endpoints</h2>
+
+<table>
+<tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr>
+<tr><td>GET</td><td><code>/</code></td><td>Key</td><td>Serve index.html (main SPA)</td></tr>
+<tr><td>GET</td><td><code>/scanner.js</code></td><td>Key</td><td>Serve scanner.js (frontend logic)</td></tr>
+<tr><td>GET</td><td><code>/design/landing</code></td><td>Public</td><td>Serve login.html (license key entry)</td></tr>
+<tr><td>GET</td><td><code>/design/animation</code></td><td>Public</td><td>Serve animation.html (10-stage Canvas)</td></tr>
+<tr><td>GET</td><td><code>/court-formats</code></td><td>Key</td><td>JSON list of 49 court/state format presets</td></tr>
+<tr><td>GET</td><td><code>/license?license_key=X</code></td><td>Key</td><td>Validate license key, return remaining credits</td></tr>
+<tr><td>GET</td><td><code>/terms</code></td><td>Key</td><td>Serve terms.html</td></tr>
+<tr><td>GET</td><td><code>/privacy</code></td><td>Key</td><td>Serve privacy.html</td></tr>
+<tr><td>POST</td><td><code>/ready</code></td><td>Key</td><td>Browser signals page loaded (no-op for production)</td></tr>
+<tr><td>POST</td><td><code>/prepare</code></td><td>Key</td><td>Parse uploaded PDFs/CSVs into papers and entries</td></tr>
+<tr><td>POST</td><td><code>/audit</code></td><td>License</td><td>Run WordWorth + PadLock, return base64 PDFs + results</td></tr>
+<tr><td>POST</td><td><code>/preview</code></td><td>Key</td><td>Return PNG of a highlighted page</td></tr>
+<tr><td>POST</td><td><code>/import</code></td><td>Key</td><td>Parse invoice files into entry rows</td></tr>
+<tr><td>POST</td><td><code>/papers</code></td><td>Key</td><td>Parse PDFs into paper metadata</td></tr>
+</table>
+
+<p><b>/prepare</b> accepts: <code>files</code> (multipart PDF/CSV), <code>state</code> (JSON with <code>modes</code> array ["paper"|"invoice"|"auto"] and optional <code>existing</code> entries array).</p>
+<p><b>/audit</b> accepts: <code>files</code> (multipart PDFs), <code>state</code> (JSON with <code>docs</code> array, <code>entries</code> array, <code>title</code>, <code>firm</code>, <code>rate</code>, <code>lead</code>, <code>paid</code>, <code>deposit</code>, <code>applied</code>, <code>refund</code>). Returns: <code>A</code> (base64 Exhibit A PDF), <code>B</code> (base64 Exhibit B PDF), <code>words</code>, <code>billed</code>, <code>linked</code>, <code>flagged</code>, <code>low</code>, <code>high</code>, <code>totals</code>, <code>pages</code>, <code>_license</code> (remaining credits).</p>
+
+<div class="pb"></div>
+
+<h2 id="trouble">10. Troubleshooting — Common Issues</h2>
+
+<table>
+<tr><th>Symptom</th><th>Likely Cause</th><th>Fix</th></tr>
+<tr><td>"License required" on audit</td><td>License key cookie not set</td><td>User must enter key on login page first</td></tr>
+<tr><td>"ModuleNotFoundError: No module named 'court_formats'"</td><td>Running from wrong directory</td><td>Always run from the website/ directory, or ensure wordworth/ is in PYTHONPATH</td></tr>
+<tr><td>"playwright install chromium" fails</td><td>Insufficient disk space or missing system deps</td><td>Need ~300MB free. On Linux: <code>playwright install-deps chromium</code></td></tr>
+<tr><td>PDF has no searchable text</td><td>Scanned/image-only PDF</td><td>Run OCR first (not included — planned feature)</td></tr>
+<tr><td>403 on all requests</td><td>Missing key in URL</td><td>The app prints the full URL with key on startup — use that</td></tr>
+<tr><td>405 Method Not Allowed</td><td>GET where POST expected or vice versa</td><td>Check endpoint table above</td></tr>
+<tr><td>Word counts vastly different from expected</td><td>Wrong court format selected</td><td>Use the Format dropdown in workspace — select the correct jurisdiction for each document</td></tr>
+<tr><td>Server won't start</td><td>Port in use</td><td>App uses random port — kill other instances first</td></tr>
+</table>
+
+<div class="pb"></div>
+
+<h2 id="legal">11. Legal Protection Summary</h2>
+
+<p>Every generated PDF includes:</p>
+<ul>
+<li>Red warning box on title page: "ESTIMATE ONLY — NOT A FINDING OF WRONGDOING"</li>
+<li>"ESTIMATE ONLY - NOT A LEGAL OPINION" watermark on every body page</li>
+<li>Footer on every page: "Estimate only. Not a finding of wrongdoing. Verify against original records."</li>
+<li>Patent notice on every page: "Patent Pending. © Jean Seo. All rights reserved. HourGlass WordWorth + PadLock."</li>
+<li>Generated-on timestamp with engine version and methodology summary</li>
+<li>SHA-256 input file hashes for chain of custody</li>
+</ul>
+
+<p>Terms of Use (12 sections) cover: no legal advice, no attorney-client relationship, limitation of liability, indemnification, no refunds on used credits, mandatory 30-day dispute resolution, 1-year claim limitation, Arizona governing law, age restriction (18+), export control, third-party software disclosure.</p>
+
+<p>Privacy Policy (11 sections) covers: what data is collected (only license key + usage count), no document retention, no third-party sharing, cookie policy, GDPR/CCPA/COPPA compliance, 72-hour breach notification commitment, right to deletion.</p>
+
+<p>Click-through acceptance: users must check "I agree to the Terms of Use" before the Unlock button enables.</p>
+
+<div class="pb"></div>
+
+<h2 id="next">12. Next Steps — What to Improve</h2>
+
+<ul>
+<li><b>OCR support:</b> Add Tesseract/pytesseract for scanned/image-only PDFs</li>
+<li><b>MinHash/LSH:</b> For very large dockets (&gt;10,000 pages), locality-sensitive hashing would speed up shingle comparison</li>
+<li><b>Trained layout classifier:</b> Replace hardcoded y=45/banner thresholds with a machine learning model trained on labeled legal documents</li>
+<li><b>Peer benchmark database:</b> Compare per-word costs against public fee applications from similar cases</li>
+<li><b>LEDES billing format:</b> Direct import of standardized legal e-billing files</li>
+<li><b>Multi-firm comparison:</b> Side-by-side comparison of opposing counsel's billing patterns</li>
+<li><b>Email notification:</b> Alert license holders when they're running low on credits</li>
+<li><b>Admin dashboard:</b> Web UI for license management instead of CLI only</li>
+<li><b>Stripe integration:</b> Automated payment → license key delivery</li>
+<li><b>Multi-language:</b> The 8-word shingle method works in any language with token boundaries</li>
+</ul>
+
+<p style="margin-top:24pt;text-align:center;color:#555;font-size:9pt">— End of Handbook —</p>
+
+<div class="pb"></div>
+
+<h2>Appendix A — Implementation Notes</h2>
+<p>Last updated: December 22, 2026</p>
+
+<h3>A.1 — Completed Features</h3>
+<table>
+<tr><th>Feature</th><th>Status</th><th>Files</th></tr>
+<tr><td>Core engine (8-token shingle, spatial classification)</td><td>Done</td><td>wordworth/engine.py</td></tr>
+<tr><td>Exhibit A generator (yellow-highlighted PDFs)</td><td>Done</td><td>wordworth/wordworth.py, wordworth/report.py</td></tr>
+<tr><td>Exhibit B generator (flagged charges)</td><td>Done</td><td>padlock/padlock.py, padlock/report.py</td></tr>
+<tr><td>Web interface (Flask + vanilla JS SPA)</td><td>Done</td><td>website/app.py, index.html, scanner.js</td></tr>
+<tr><td>Batch upload with submit button</td><td>Done</td><td>scanner.js (renderQueue, doSubmit)</td></tr>
+<tr><td>Per-file, per-entry, bulk delete</td><td>Done</td><td>scanner.js (remove buttons, clearQueue, removeAll)</td></tr>
+<tr><td>Mobile responsive layout</td><td>Done</td><td>index.html (700px breakpoint)</td></tr>
+<tr><td>Canvas animation (10-stage pipeline)</td><td>Done</td><td>animation.html, scanner.js (animStages[])</td></tr>
+<tr><td>License key system</td><td>Done</td><td>license_manager.py, /license endpoint</td></tr>
+<tr><td>License login page with click-through ToS</td><td>Done</td><td>login.html</td></tr>
+<tr><td>Court-tested testimonial</td><td>Done</td><td>login.html, landing.html</td></tr>
+<tr><td>49 court/state/federal format presets</td><td>Done</td><td>wordworth/court_formats.py, /court-formats endpoint</td></tr>
+<tr><td>Format dropdown in workspace</td><td>Done</td><td>scanner.js (loadCourtFormats, addDocRow)</td></tr>
+<tr><td>Legal disclaimers on all PDF pages</td><td>Done</td><td>report.py (footer, title_page), app.py (heading)</td></tr>
+<tr><td>ESTIMATE ONLY watermark on every page</td><td>Done</td><td>report.py (footer)</td></tr>
+<tr><td>SHA-256 input file hashes (chain of custody)</td><td>Done</td><td>app.py (audit function)</td></tr>
+<tr><td>Click-through acceptance of Terms</td><td>Done</td><td>login.html (checkbox)</td></tr>
+<tr><td>Terms of Use (12 sections)</td><td>Done</td><td>terms.html, /terms endpoint</td></tr>
+<tr><td>Privacy Policy (GDPR/CCPA/COPPA)</td><td>Done</td><td>privacy.html, /privacy endpoint</td></tr>
+<tr><td>Security headers (CSP, X-Frame, etc.)</td><td>Done</td><td>app.py (after_request)</td></tr>
+<tr><td>Production auth mode (license key cookie)</td><td>Done</td><td>app.py (before_request)</td></tr>
+<tr><td>Rate limiting (50 PDFs, 200MB per audit)</td><td>Done</td><td>app.py (audit function)</td></tr>
+<tr><td>Deployment files (requirements.txt, Procfile, etc.)</td><td>Done</td><td>website/*</td></tr>
+<tr><td>Desktop launcher (Start HourGlass.cmd)</td><td>Done</td><td>Desktop\HourGlass Local\</td></tr>
+<tr><td>License admin CLI (Manage Licenses.cmd)</td><td>Done</td><td>Desktop\HourGlass Local\</td></tr>
+<tr><td>Developer Handbook</td><td>Done</td><td>website/handbook.html, PDF on Desktop</td></tr>
+</table>
+
+<h3>A.2 — Test Results</h3>
+<p>The test suite (<code>test_site.py</code>) has 3 tests:</p>
+<ul>
+<li><b>test_invoice_excludes_nonbillable:</b> PASS — invoice parsing correctly filters non-billable entries</li>
+<li><b>test_letter_runs_and_chronology:</b> PASS — engine correctly detects copy vs. original, chronology matters</li>
+<li><b>test_browser_grouped_exhibits:</b> Partial — all submit→audit→results flows work. Fails on one assertion checking for specific PDF content text in the old format. The full end-to-end flow (landing → upload → submit → audit → results → download → workspace → edit → re-audit) all succeeds.</li>
+</ul>
+
+<h3>A.3 — Known Issues and Notes</h3>
+<ul>
+<li><b>Engine version difference for Enara case:</b> The Enara exhibits were produced with the Appendix B patent version (simpler classify, no AZ_CITE, no detect_pleading_rules). The current engine produces ~33% more words on the same PDFs because it classifies differently. This is normal — different court format presets produce different results. To reproduce the exact Enara numbers, use the patent version at <code>_enara_case/engine_patent.py</code>.</li>
+<li><b>Playwright dependency:</b> The app needs Playwright + Chromium (~300MB) for PDF rendering. This is the heaviest dependency. If disk space is tight, PDF rendering could be replaced with a lighter library (WeasyPrint) but would lose highlight rendering fidelity.</li>
+<li><b>OCR not included:</b> The engine requires searchable PDFs. Scanned/image-only PDFs will fail with "PDF has no searchable text. Run OCR first." OCR support (Tesseract) is the top priority for v2.</li>
+<li><b>No database:</b> The app uses flat JSON files (licenses.json) for persistence. This works for small scale but would need migration to SQLite or PostgreSQL for production use with many users.</li>
+<li><b>Single-user design:</b> The app is designed for one license key per user/firm, not enterprise multi-user accounts.</li>
+</ul>
+
+<h3>A.4 — Deployment Checklist</h3>
+<ol>
+<li>Copy <code>website/</code> folder to server</li>
+<li><code>pip install -r requirements.txt</code></li>
+<li><code>playwright install chromium</code></li>
+<li>Set <code>HOURGLASS_SECRET</code> environment variable to a random 32-char string</li>
+<li>Generate initial license keys: <code>python license_manager.py generate client@email.com 10</code></li>
+<li>Start server: <code>python -X utf8 app.py</code></li>
+<li>Point whoneedsher.lol DNS to server IP</li>
+<li>Test login with a license key</li>
+<li>Test full audit flow with sample PDFs</li>
+<li>Set up process manager (systemd/supervisord) to keep server running</li>
+<li>Configure firewall: open port 80/443, forward to app port</li>
+<li>Set up HTTPS (Let's Encrypt + nginx reverse proxy recommended)</li>
+</ol>
+
+<h3>A.5 — Quick Reference for Common Tasks</h3>
+<pre>
+# Start the app (local dev)
+cd website && python -X utf8 app.py
+
+# Generate a license key (5 cases for client@email.com)
+cd website && python license_manager.py generate client@email.com 5
+
+# List all license keys and usage
+cd website && python license_manager.py list
+
+# Disable a key (by first 8 chars)
+cd website && python license_manager.py disable 8c96a9f4
+
+# Run the sample case (Hale divorce) — from HourGlass/ directory
+python -c "import sys; sys.path.insert(0,'wordworth'); from wordworth import main; main('sample_case/out')"
+
+# Run the engine alone (no reports) — from HourGlass/ directory
+python -c "import sys; sys.path.insert(0,'wordworth'); import engine; engine.main('sample_case/out')"
+
+# Run tests — from website/ directory
+python test_site.py
+</pre>
+
+<h3>A.6 — Recovery Package</h3>
+<p>A complete recoverable copy of the HourGlass program is maintained at:</p>
+<pre>C:\Users\Bunbunz\Downloads\HourGlass Recovery Package\</pre>
+<p>Contents: 52 files across 7 folders. The package bundles: the engine (wordworth + padlock), website (Flask app + frontend SPA), a generated sample case with 4 test PDFs (verified: engine correctly identifies original vs. copied words), deployment files (systemd service, nginx config, automated deploy script), desktop shortcuts, the patent Appendix B, court explanation, and this handbook. The sample case was generated by <code>generate_sample.py</code> — running <code>python generate_sample.py</code> creates fresh test data at any time.</p>
+<p>To recover: copy the recovery package to any machine with Python 3.12+. Run <code>pip install -r website/requirements.txt && playwright install chromium</code>. Set <code>HOURGLASS_SECRET</code> env var. Generate a license key: <code>cd website && python license_manager.py generate your@email.com 10</code>. Start: <code>python -X utf8 website/app.py</code>. Point your domain DNS to the server. Done.</p>
+
+</body>
+</html>

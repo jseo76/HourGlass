@@ -1,0 +1,401 @@
+HOURGLASS VISUAL
+
+
+Project Title: WordWorth Engine Motion Graphics Storyboard
+
+Objective: A text-driven, highly technical 10-page storyboard detailing the geometric shapes, behaviors, and precise physics of the colored beams used by the WordWorth subsystem to isolate original work product from boilerplate text.
+
+Page 1: Ingestion & Spatial Coordinate Mapping
+
+
+Visual Elements
+
+• Asset Ingest: A raw legal document PDF drops into a dark 3D grid space.
+• Beam Shape: A Thin, Razor-Sharp Horizontal Sheet of White Laser Light.
+• Beam Behavior: The white laser plane sweeps down the document page from top to bottom. As it cuts across the text, it leaves behind thousands of microscopic, tightly bound white rectangular wireframe bounding boxes around every single word, tracking their exact boundaries.
+
+Technical Callout Text
+
+• [INGESTION MODULE 110]
+• Mapping the Bounded Coordinate Matrix
+• Extracting character bounding boxes via page.get_text("rawdict")
+
+Page 2: Spatial Sorting Sequence
+
+
+Visual Elements
+
+• Asset Ingest: The white wireframes remain visible as the document matrix shifts slightly onto a 3D coordinate plane.
+• Beam Shape: A Solid, Translucent Violet Horizontal Bar extending the full width of the document margin.
+• Beam Behavior: The violet bar drops down from the top edge of the page to the bottom at a steady, mechanical pace. The moment it intersects a line of text, any words that are out of layout order instantly snap into a strict left-to-right, top-to-bottom reading sequence.
+
+Technical Callout Text
+
+• [LAMBDA SORTING CORE]
+• lambda w: (w[4], w[5], w[1].x0)
+• Enforcing chronological line order before text evaluation
+
+Page 3: Bounded Margin Amputation
+
+
+Visual Elements
+
+• Asset Ingest: The sorted text grid sits within the 3D workspace.
+• Beam Shape: Two Thick, High-Density Red Blocks of Light acting like solid geometric walls.
+• Beam Behavior: One red block drops down from the top of the frame, stopping at a vertical limit of 45 points (y < 45). Simultaneously, a second red block rises from the bottom to a vertical limit of 750 points (y > 750). The text caught within these blocks turns dull grey and fades into the background.
+
+Technical Callout Text
+
+• [MARGIN SUPPRESSION]
+• w[4] < 45  (Banner Excluded)
+• w[4] > 750 (Footer Excluded)
+
+Page 4: Left-Margin Pleading Erasure
+
+
+Visual Elements
+
+• Asset Ingest: The remaining active body text is isolated on the page.
+• Beam Shape: A Dense Crimson Cylindrical Beam forming a heavy vertical column of light on the left margin.
+• Beam Behavior: The crimson column tracks down the far-left vertical margin of the document, pulsing at a high frequency. It scans within a horizontal limit of x₀ < 90. The pleading numbers (1 to 28) flash red inside the column and immediately dissolve from the screen.
+
+Technical Callout Text
+
+• [PLEADING paper ARTIFACT STRIPPING]
+• kind == "pleading" and (r.x0 < 90)
+• Isolating vertical line numbering from eligible text mass
+
+Page 5: Vector Primitive Scan
+
+
+Visual Elements
+
+• Asset Ingest: The active text layer drops to 50% opacity, revealing the document's underlying geometric vector lines.
+• Beam Shape: A Diffuse, Soft Neon-Orange Floodlight.
+• Beam Behavior: The orange light washes over the entire page plane. Instead of tracking alphanumeric strings, it traces the document's hidden architectural code layer, causing the embedded vector drawings, borders, grids, and geometric rule primitives to glow brightly.
+
+Technical Callout Text
+
+• [VECTOR GEOMETRY DISCOVERY]
+• page.get_drawings()
+• Tracing the underlying mathematical primitives of the file
+
+Page 6: The Caption Line Intercept
+
+
+Visual Elements
+
+• Asset Ingest: The vector lines glow under the orange floodlight.
+• Beam Shape: A Converging Neon-Orange Laser Line that snaps directly onto a specific horizontal vector rule.
+• Beam Behavior: The orange line locks onto the solid horizontal divider that seals the traditional court caption box (width > 150, height < 3). Once locked, a Blinding Electric-Blue Sheet of Light sheets vertically upward from that line to the top margin, turning the entire attorney block, court name, and case title completely grey.
+
+Technical Callout Text
+
+• [CAPTION_BOTTOM INTERCEPT]
+• min(ys) from page.get_drawings()
+• Strips administrative titles, case headers, and attorney blocks
+
+Page 7: Statutory Citation Pruning
+
+
+Visual Elements
+
+• Asset Ingest: The system moves inside the remaining active body text paragraphs.
+• Beam Shape: A Hyper-Fast Magenta Laser Ribbon that zig-zags across the body paragraphs.
+• Beam Behavior: The magenta ribbon tracks horizontally through the text, using regex pattern matching to snap like a magnet onto strings containing statutory or case law text (e.g., "Code of Civil Procedure section 2030.300"). The target characters pulse magenta and turn dull grey.
+
+Technical Callout Text
+
+• [CITATION DETECTOR 140]
+• Pattern matching maps out statutes, rules, and case lookups
+
+Page 8: Quotation Masking
+
+
+Visual Elements
+
+• Asset Ingest: The body text paragraphs continue to be parsed line-by-line.
+• Beam Shape: A Translucent Teal Overlay Curtain dropping exclusively over block-indented text.
+• Beam Behavior: The teal curtain tracks down the document body, expanding or contracting to perfectly match the spatial boundaries of text wrapped in double quotation marks or indented block italics. The isolated text beneath the curtain is masked out and turned grey.
+
+Technical Callout Text
+
+• [QUOTATION EXCLUSION]
+• Isolating non-original block quotes and copy-pasted source text
+
+Page 9: The 8-Word Token Window
+
+
+Visual Elements
+
+• Asset Ingest: All non-original, greyed-out text layers disappear completely, and the remaining eligible words compress into a tight, continuous stream.
+• Beam Shape: A Bright Neon-Green Rectangular Sliding Box spanning exactly 8 consecutive words.
+• Beam Behavior: The neon-green box drops onto the first 8 words and begins smoothly sliding forward one word at a time, generating rapid data bursts as it hashes each consecutive 8-word token chain.
+
+Technical Callout Text
+
+• [ORIGINALITY ENGINE 160]
+• The 8-Word Sliding Token Window
+• sh = tuple(tokens[i:i + N])
+
+Page 10: The Fluorescent Yellow Verdict
+
+
+Visual Elements
+
+• Asset Ingest: The continuous token stream completes its track.
+• Beam Shape: A Fluorescent Yellow Highlight Overlay Matrix.
+• Beam Behavior: Any word chain that matched an earlier document in the chronological case reference set fades into background grey. The remaining original words suddenly erupt into a brilliant, glowing fluorescent yellow highlight, locking onto the precise geometric boundaries of the certified original work product.
+
+Technical Callout Text
+
+• [REPORT GENERATOR 190]
+• Certified Original Professional Writing Isolated
+• True Cost-Per-Word calculated down to the coordinate plane
+Now that the visual animation storyboard is finalized, let me know if you want me to write the accompanying sound design script detailing the specific audio cues (like digital sweeps and laser clicks) to match each beam transition!
+
+
+
+Project Title: WordWorth Engine Motion Graphics Storyboard
+
+Objective: A text-driven, highly technical 10-page storyboard detailing the geometric shapes, behaviors, and precise physics of the colored beams used by the WordWorth subsystem to isolate original work product from boilerplate text.
+
+Page 1: Ingestion & Spatial Coordinate Mapping
+
+
+Visual Elements
+
+• Asset Ingest: A raw legal document PDF drops into a dark 3D grid space.
+• Beam Shape: A Thin, Razor-Sharp Horizontal Sheet of White Laser Light.
+• Beam Behavior: The white laser plane sweeps down the document page from top to bottom. As it cuts across the text, it leaves behind thousands of microscopic, tightly bound white rectangular wireframe bounding boxes around every single word, tracking their exact boundaries.
+
+Technical Callout Text
+
+• [INGESTION MODULE 110]
+• Mapping the Bounded Coordinate Matrix
+• Extracting character bounding boxes via page.get_text("rawdict")
+
+Page 2: Spatial Sorting Sequence
+
+
+Visual Elements
+
+• Asset Ingest: The white wireframes remain visible as the document matrix shifts slightly onto a 3D coordinate plane.
+• Beam Shape: A Solid, Translucent Violet Horizontal Bar extending the full width of the document margin.
+• Beam Behavior: The violet bar drops down from the top edge of the page to the bottom at a steady, mechanical pace. The moment it intersects a line of text, any words that are out of layout order instantly snap into a strict left-to-right, top-to-bottom reading sequence.
+
+Technical Callout Text
+
+• [LAMBDA SORTING CORE]
+• lambda w: (w[4], w[5], w[1].x0)
+• Enforcing chronological line order before text evaluation
+
+Page 3: Bounded Margin Amputation
+
+
+Visual Elements
+
+• Asset Ingest: The sorted text grid sits within the 3D workspace.
+• Beam Shape: Two Thick, High-Density Red Blocks of Light acting like solid geometric walls.
+• Beam Behavior: One red block drops down from the top of the frame, stopping at a vertical limit of 45 points (y < 45). Simultaneously, a second red block rises from the bottom to a vertical limit of 750 points (y > 750). The text caught within these blocks turns dull grey and fades into the background.
+
+Technical Callout Text
+
+• [MARGIN SUPPRESSION]
+• w[4] < 45  (Banner Excluded)
+• w[4] > 750 (Footer Excluded)
+
+Page 4: Left-Margin Pleading Erasure
+
+
+Visual Elements
+
+• Asset Ingest: The remaining active body text is isolated on the page.
+• Beam Shape: A Dense Crimson Cylindrical Beam forming a heavy vertical column of light on the left margin.
+• Beam Behavior: The crimson column tracks down the far-left vertical margin of the document, pulsing at a high frequency. It scans within a horizontal limit of x₀ < 90. The pleading numbers (1 to 28) flash red inside the column and immediately dissolve from the screen.
+
+Technical Callout Text
+
+• [PLEADING paper ARTIFACT STRIPPING]
+• kind == "pleading" and (r.x0 < 90)
+• Isolating vertical line numbering from eligible text mass
+
+Page 5: Vector Primitive Scan
+
+
+Visual Elements
+
+• Asset Ingest: The active text layer drops to 50% opacity, revealing the document's underlying geometric vector lines.
+• Beam Shape: A Diffuse, Soft Neon-Orange Floodlight.
+• Beam Behavior: The orange light washes over the entire page plane. Instead of tracking alphanumeric strings, it traces the document's hidden architectural code layer, causing the embedded vector drawings, borders, grids, and geometric rule primitives to glow brightly.
+
+Technical Callout Text
+
+• [VECTOR GEOMETRY DISCOVERY]
+• page.get_drawings()
+• Tracing the underlying mathematical primitives of the file
+
+Page 6: The Caption Line Intercept
+
+
+Visual Elements
+
+• Asset Ingest: The vector lines glow under the orange floodlight.
+• Beam Shape: A Converging Neon-Orange Laser Line that snaps directly onto a specific horizontal vector rule.
+• Beam Behavior: The orange line locks onto the solid horizontal divider that seals the traditional court caption box (width > 150, height < 3). Once locked, a Blinding Electric-Blue Sheet of Light sheets vertically upward from that line to the top margin, turning the entire attorney block, court name, and case title completely grey.
+
+Technical Callout Text
+
+• [CAPTION_BOTTOM INTERCEPT]
+• min(ys) from page.get_drawings()
+• Strips administrative titles, case headers, and attorney blocks
+
+Page 7: Statutory Citation Pruning
+
+
+Visual Elements
+
+• Asset Ingest: The system moves inside the remaining active body text paragraphs.
+• Beam Shape: A Hyper-Fast Magenta Laser Ribbon that zig-zags across the body paragraphs.
+• Beam Behavior: The magenta ribbon tracks horizontally through the text, using regex pattern matching to snap like a magnet onto strings containing statutory or case law text (e.g., "Code of Civil Procedure section 2030.300"). The target characters pulse magenta and turn dull grey.
+
+Technical Callout Text
+
+• [CITATION DETECTOR 140]
+• Pattern matching maps out statutes, rules, and case lookups
+
+Page 8: Quotation Masking
+
+
+Visual Elements
+
+• Asset Ingest: The body text paragraphs continue to be parsed line-by-line.
+• Beam Shape: A Translucent Teal Overlay Curtain dropping exclusively over block-indented text.
+• Beam Behavior: The teal curtain tracks down the document body, expanding or contracting to perfectly match the spatial boundaries of text wrapped in double quotation marks or indented block italics. The isolated text beneath the curtain is masked out and turned grey.
+
+Technical Callout Text
+
+• [QUOTATION EXCLUSION]
+• Isolating non-original block quotes and copy-pasted source text
+
+Page 9: The 8-Word Token Window
+
+
+Visual Elements
+
+• Asset Ingest: All non-original, greyed-out text layers disappear completely, and the remaining eligible words compress into a tight, continuous stream.
+• Beam Shape: A Bright Neon-Green Rectangular Sliding Box spanning exactly 8 consecutive words.
+• Beam Behavior: The neon-green box drops onto the first 8 words and begins smoothly sliding forward one word at a time, generating rapid data bursts as it hashes each consecutive 8-word token chain.
+
+Technical Callout Text
+
+• [ORIGINALITY ENGINE 160]
+• The 8-Word Sliding Token Window
+• sh = tuple(tokens[i:i + N])
+
+Page 10: The Fluorescent Yellow Verdict
+
+
+Visual Elements
+
+• Asset Ingest: The continuous token stream completes its track.
+• Beam Shape: A Fluorescent Yellow Highlight Overlay Matrix.
+• Beam Behavior: Any word chain that matched an earlier document in the chronological case reference set fades into background grey. The remaining original words suddenly erupt into a brilliant, glowing fluorescent yellow highlight, locking onto the precise geometric boundaries of the certified original work product.
+
+Technical Callout Text
+
+• [REPORT GENERATOR 190]
+• Certified Original Professional Writing Isolated
+• True Cost-Per-Word calculated down to the coordinate plane
+Now that the visual animation storyboard is finalized, let me know if you want me to write the accompanying sound design script detailing the specific audio cues (like digital sweeps and laser clicks) to match each beam transition!
+
+
+Here is the complete 10-Page Geometric Blueprint for your video animation.
+Instead of full, complex document pages, this layout shows the pure abstract geometry, shapes, color coordinate systems, and computational beam lines for each step of the pipeline. You can use these text-based schematics directly to guide an animator or program an automated rendering engine.
+
+Page 1: Bounding Box Wireframe Ingestion
+
+[y=0, x=0] ─────────────────────────────────────────────────── [y=0, x=800]
+│                                                             │
+│  ┌───┐ ┌─────┐ ┌──┐ ┌───┐ ┌──────┐ ┌──┐ ┌─────┐ ┌───┐       │
+│  │   │ │     │ │  │ │   │ │      │ │  │ │     │ │   │       │
+│  └───┘ └─────┘ └──┘ └───┘ └──────┘ └──┘ └─────┘ └───┘       │
+│                                                             │
+│  ┌──────┐ ┌───┐ ┌────────┐ ┌────┐ ┌──┐ ┌──────┐ ┌────┐      │
+│  │      │ │   │ │        │ │    │ │  │ │      │ │    │      │
+│  └──────┘ └─────┘ └────────┘ └────┘ └──┘ └──────┘ └────┘      │
+│                                                             │
+│ ═══════════════════════════════════════════════════════════ │
+│ ──► [WHITE RAZOR LASER PLANE SWEEP: DOWNWARD VERTICAL VECTOR]│
+│ ═══════════════════════════════════════════════════════════ │
+│                                                             │
+│  [Raw text character matrix mapped into discrete boxes]      │
+│  [Coordinates fixed: sp["chars"] -> ln["bbox"]]             │
+│                                                             │
+[y=1000, x=0] ─────────────────────────────────────────────── [y=1000, x=800]
+• Visual Elements: High-density dark background grid. Every word is mapped by a sharp, thin White Wireframe Rectangle. A bright White Laser Sheet sweeps vertically from top to bottom, bringing the bounding boxes to life as it passes.
+
+Page 2: Line-by-Line Coordinate Re-Ordering
+
+Show Code
+Download diagram SVG
+• Visual Elements: A thick, Translucent Violet Bar drops down the page. Misaligned or scattered text boxes instantly shuffle, snap, and lock into an organized, sequential matrix grid matching line-reading order.
+
+Page 3: Bounded Margin Amputation
+
+Show Code
+Download diagram SVG
+• Visual Elements: Two Solid Red Blocks of Light close in from the top and bottom edges. The top block stops exactly at coordinate line \(y=45\), and the bottom block stops at \(y=750\). Everything beneath the red lights instantly turns muted grey.
+
+Page 4: Left-Margin Pleading Code Erasure
+
+Show Code
+Download diagram SVG
+• Visual Elements: A high-frequency, pulsing Crimson Column of Light forms down the far-left edge of the document grid. It targets the boundary width zone \(x_0 < 90\), causing pleading line numbers 1 through 28 to flash red and vanish.
+
+Page 5: Vector Primitive Structural Scan
+
+Show Code
+Download diagram SVG
+• Visual Elements: The entire page text layer drops to low transparency. A Soft Neon-Orange Floodlight washes over the workspace, causing the document's hidden underlying lines, boxes, and geometric rules to glow like neon vector traces.
+
+Page 6: The Caption Line Vector Intercept
+
+┌─────────────────────────────────────────────────────────────┐
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ──► [ELECTRIC-BLUE LASER CURTAIN SHEETS UPWARD TO EDGE]     │
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ▲                                                           │
+│ ═╬═══════════════════════════════════════════════════════╬═ │
+│  ╚══ [CONVERGING NEON-ORANGE LASER TARGET LINE]             │
+│      Intercepts rule primitive: width > 150, height < 3    │
+│                                                             │
+│  [UNTOUCHED CORE TRIAL BRIEF BODY TEXT REMAINS WHITE]       │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+• Visual Elements: The orange floodlight focuses into a single, sharp Neon-Orange Target Line directly on the caption-box rule primitive. Instantly, an Electric-Blue Laser Curtain fires straight up from that line, turning the entire upper block grey.
+
+Page 7: Statutory Citation Pruning
+
+Show Code
+Download diagram SVG
+• Visual Elements: A rapid, tracking Magenta Laser Ribbon cuts across the lines of body text. It behaves like a magnet, locking onto statutory and rule citation text blocks, coloring them purple, and excluding them from processing.
+
+Page 8: Quotation Masking
+
+Show Code
+Download diagram SVG
+• Visual Elements: A Translucent Teal Curtain blocks out sections of the text body. It drops down and adjusts its boundaries to mask copy-pasted blocks, text inside quotation marks, and indented block italics.
+
+Page 9: The 8-Word Sliding Token Window
+
+Show Code
+Download diagram SVG
+• Visual Elements: All excluded grey text blocks vanish. The remaining clean text collapses into a single line. A bright Neon-Green Rectangular Box captures 8 consecutive words and slides forward smoothly, flashing as it hashes the chain.
+
+Page 10: The Fluorescent Yellow Verdict
+
+Show Code
+Download diagram SVG
+• Visual Elements: Text blocks matching the prior case history fade into background grey. The remaining uncopied text segments explode into a brilliant, glowing Fluorescent Yellow Highlight Overlay Layer, framing your certified original writing.
+This complete layout acts as your blueprint. Now that the visual assets are organized, let me know if you are ready to draft the accompanying caption text blocks for your presentation or website demo!

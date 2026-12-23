@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <!-- Circular text path for top arc: VERITAS · TEMPORIS · FILIA -->
+    <path id="topArc" d="M 122,400 A 278,278 0 1,1 678,400" fill="none" />
+  </defs>
+
+  <!-- Outer organic wax rim -->
+  <path d="M 400,32 
+           C 445,30 485,48 530,62 
+           C 578,77 625,95 660,132 
+           C 695,169 722,212 742,260 
+           C 762,308 772,355 768,405 
+           C 764,455 752,505 730,550 
+           C 708,595 680,638 642,672 
+           C 604,706 560,730 510,748 
+           C 460,766 410,772 360,766 
+           C 310,760 262,745 218,718 
+           C 174,691 135,656 105,612 
+           C 75,568 55,520 42,468 
+           C 29,416 28,364 40,312 
+           C 52,260 72,212 104,168 
+           C 136,124 176,88 224,64 
+           C 272,40 335,34 400,32 Z" 
+        fill="#8E1B16" stroke="#5E0E0B" stroke-width="10"/>
+
+  <!-- Inner raised wax lip -->
+  <circle cx="400" cy="400" r="336" fill="none" stroke="#A62620" stroke-width="14"/>
+  <circle cx="400" cy="400" r="326" fill="#7D1511" stroke="#4D0A08" stroke-width="4"/>
+
+  <!-- Engraved inner ring borders -->
+  <circle cx="400" cy="400" r="312" fill="none" stroke="#B5332C" stroke-width="3"/>
+  <circle cx="400" cy="400" r="236" fill="none" stroke="#B5332C" stroke-width="3"/>
+  <circle cx="400" cy="400" r="228" fill="none" stroke="#4D0A08" stroke-width="2"/>
+
+  <!-- Motto around the border -->
+  <text fill="#D9534F" font-family="Georgia, 'Times New Roman', serif" font-size="35" font-weight="bold" letter-spacing="5">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">
+      VERITAS &#183; TEMPORIS &#183; FILIA
+    </textPath>
+  </text>
+
+  <!-- Bottom Heraldic Cross Pattee -->
+  <g transform="translate(400, 675)" fill="#D9534F" stroke="#4D0A08" stroke-width="1.5">
+    <path d="M -8,-22 L 8,-22 L 4,-5 L 22,-8 L 22,8 L 5,4 L 8,22 L -8,22 L -4,5 L -22,8 L -22,-8 L -5,-4 Z"/>
+    <circle cx="0" cy="0" r="4" fill="#7D1511"/>
+  </g>
+
+  <!-- 1500s Style Hourglass Emblem -->
+  <g id="hourglass" transform="translate(400, 400)">
+    
+    <!-- Top Wooden/Metal Frame Base -->
+    <polygon points="-95,-145 95,-145 85,-158 -85,-158" fill="#B5332C" stroke="#4D0A08" stroke-width="2.5"/>
+    <rect x="-98" y="-145" width="196" height="14" rx="3" fill="#A62620" stroke="#4D0A08" stroke-width="2.5"/>
+    <rect x="-86" y="-131" width="172" height="8" fill="#8E1B16" stroke="#4D0A08" stroke-width="2"/>
+
+    <!-- Bottom Wooden/Metal Frame Base -->
+    <rect x="-86" y="123" width="172" height="8" fill="#8E1B16" stroke="#4D0A08" stroke-width="2"/>
+    <rect x="-98" y="131" width="196" height="14" rx="3" fill="#A62620" stroke="#4D0A08" stroke-width="2.5"/>
+    <polygon points="-95,145 95,145 85,158 -85,158" fill="#B5332C" stroke="#4D0A08" stroke-width="2.5"/>
+
+    <!-- Left Turned Pillar -->
+    <g transform="translate(-72, 0)" fill="#A62620" stroke="#4D0A08" stroke-width="2.5">
+      <rect x="-7" y="-123" width="14" height="246"/>
+      <!-- Decorative Turned Rings/Knops -->
+      <ellipse cx="0" cy="-105" rx="11" ry="6" fill="#C43C35"/>
+      <ellipse cx="0" cy="-55" rx="10" ry="8" fill="#C43C35"/>
+      <ellipse cx="0" cy="0" rx="12" ry="7" fill="#C43C35"/>
+      <ellipse cx="0" cy="55" rx="10" ry="8" fill="#C43C35"/>
+      <ellipse cx="0" cy="105" rx="11" ry="6" fill="#C43C35"/>
+    </g>
+
+    <!-- Right Turned Pillar -->
+    <g transform="translate(72, 0)" fill="#A62620" stroke="#4D0A08" stroke-width="2.5">
+      <rect x="-7" y="-123" width="14" height="246"/>
+      <!-- Decorative Turned Rings/Knops -->
+      <ellipse cx="0" cy="-105" rx="11" ry="6" fill="#C43C35"/>
+      <ellipse cx="0" cy="-55" rx="10" ry="8" fill="#C43C35"/>
+      <ellipse cx="0" cy="0" rx="12" ry="7" fill="#C43C35"/>
+      <ellipse cx="0" cy="55" rx="10" ry="8" fill="#C43C35"/>
+      <ellipse cx="0" cy="105" rx="11" ry="6" fill="#C43C35"/>
+    </g>
+
+    <!-- Glass Bulbs Outline -->
+    <path d="M -52,-123 
+             C -52,-55 -14,-22 -8,0 
+             C -14,22 -52,55 -52,123 
+             L 52,123 
+             C 52,55 14,22 8,0 
+             C 14,-22 52,-55 52,-123 Z" 
+          fill="#630E0B" stroke="#D9534F" stroke-width="3"/>
+
+    <!-- Top Bulb Sand -->
+    <path d="M -38,-55 
+             C -24,-35 -10,-18 -4,0 
+             L 4,0 
+             C 10,-18 24,-35 38,-55 
+             Q 0,-48 -38,-55 Z" 
+          fill="#D9534F"/>
+
+    <!-- Falling Sand Stream -->
+    <line x1="0" y1="0" x2="0" y2="95" stroke="#D9534F" stroke-width="2.5" stroke-dasharray="4,2"/>
+
+    <!-- Bottom Bulb Sand Pile -->
+    <path d="M -49,121 
+             C -49,95 -25,78 0,76 
+             C 25,78 49,95 49,121 Z" 
+          fill="#D9534F"/>
+
+    <!-- Glass Specular Highlights -->
+    <path d="M -40,-108 C -40,-68 -24,-42 -15,-22" fill="none" stroke="#E87A76" stroke-width="3" stroke-linecap="round"/>
+    <path d="M -40,108 C -40,68 -24,42 -15,22" fill="none" stroke="#E87A76" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Waxed Cord Waist Binding (Authentic 1500s Two-Bulb Join) -->
+    <g fill="#B5332C" stroke="#4D0A08" stroke-width="2">
+      <rect x="-13" y="-9" width="26" height="6" rx="3"/>
+      <rect x="-14" y="-3" width="28" height="6" rx="3"/>
+      <rect x="-13" y="3" width="26" height="6" rx="3"/>
+    </g>
+
+  </g>
+</svg>
